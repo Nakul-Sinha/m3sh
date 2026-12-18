@@ -1,0 +1,22 @@
+# Fork guard: never push to upstream t3code, and only push commits authored as Nakul-Sinha.
+case "$2" in
+  *pingdotgg/t3code*)
+    echo "pre-push: $2 is the upstream t3code repo. Push to origin (Nakul-Sinha/m3sh) instead." >&2
+    exit 1
+    ;;
+esac
+
+expected="Nakul-Sinha <180599527+Nakul-Sinha@users.noreply.github.com>"
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  # Commits already on any fetched remote (origin or upstream) are not new work.
+  bad=$(git log --format='%h|%an <%ae>|%cn <%ce>' "$local_sha" --not --remotes |
+    awk -F'|' -v want="$expected" '$2 != want || $3 != want')
+  if [ -n "$bad" ]; then
+    echo "pre-push: these commits are not authored and committed as $expected:" >&2
+    echo "$bad" >&2
+    echo "Fix the identity (see AGENTS.md, Fork rules) before pushing." >&2
+    exit 1
+  fi
+done

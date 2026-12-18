@@ -1,3 +1,131 @@
+# m3sh
+
+m3sh is a personal agent multiplexer harness built on top of T3 Code. It is a fork of [pingdotgg/t3code](https://github.com/pingdotgg/t3code) and is a work in progress: no m3sh-specific features exist yet.
+
+The fork rules, project rules and working guidelines below come first. The T3 Code guide after them still describes the codebase; where the two conflict, this section wins.
+
+## Fork rules
+
+### Identity
+
+- Every commit, tag, push and pull request is made as `Nakul-Sinha <180599527+Nakul-Sinha@users.noreply.github.com>`. The repo-local git config holds this identity; never override it with `-c`, `GIT_AUTHOR_*` or `GIT_COMMITTER_*`.
+- After committing, `git log -1 --format='%an <%ae>'` must print exactly that identity.
+- Pushes and `gh` commands go through the GitHub account `Nakul-Sinha` (`gh auth status`). Never authenticate as or push from another account.
+- `.vite-hooks/pre-push` rejects any new commit whose author or committer is not that identity.
+
+### Upstream is read-only
+
+- `origin` is `Nakul-Sinha/m3sh`. `upstream` is `pingdotgg/t3code`, used only to fetch; its push URL is `DISABLED`.
+- Never push to, open pull requests against, or file issues, comments or reviews on `pingdotgg/t3code`. The `gh` default repo is `Nakul-Sinha/m3sh`; still pass `--repo Nakul-Sinha/m3sh` to `gh pr create`.
+- Fetch upstream with `git fetch upstream main --no-tags`. A plain `git fetch upstream` downloads every upstream branch.
+- `.vite-hooks/pre-push` also rejects pushes to any `pingdotgg/t3code` URL.
+
+### Local toolchain
+
+Everything the project needs is installed inside this checkout, never globally.
+
+- Activate the local toolchain in every new shell, from the repo root, before running `vp`, `node` or `pnpm`:
+  - PowerShell: `. .\scripts\dev-env.ps1`
+  - Git Bash: `. scripts/dev-env.sh`
+- This gives Vite+ (`vp`), the pinned Node and pnpm from `package.json`, and points the pnpm store and cache, Electron and Playwright downloads, and dev server state (`T3CODE_HOME`) into the checkout.
+- Never install tools globally (`npm i -g`, a system Node or pnpm, or the Vite+ installer without the variables below), and never add the toolchain to the user PATH or shell profile.
+- Local state lives in `.tools/` (toolchain, store, caches), `node_modules/` and `.t3/` (dev state). All are gitignored. Deleting them removes the install completely.
+
+Fresh clone setup (PowerShell, from the repo root):
+
+```powershell
+git config core.longpaths true
+git config user.name "Nakul-Sinha"
+git config user.email "180599527+Nakul-Sinha@users.noreply.github.com"
+git remote add upstream https://github.com/pingdotgg/t3code.git
+git remote set-url --push upstream DISABLED
+gh repo set-default Nakul-Sinha/m3sh
+
+$env:VP_HOME = "$PWD\.tools\vite-plus"; $env:VP_SELF_SETUP_NO_MODIFY_PATH = '1'; $env:VP_VERSION = '1.9.0'
+irm https://vite.plus/ps1 | iex
+. .\scripts\dev-env.ps1
+vp env on
+vp i
+```
+
+## Project rules
+
+- Follow the agent workflow for milestone order, file ownership, verification and handoff.
+- Never use em dashes or emojis in repository files, commits, pull requests, or other project writing.
+- Do not add coauthor trailers, tool attribution, generated-by notes, or statements about which assistant helped build the project.
+- Keep commit subjects concise and technical, using three or four words. Describe the actual change in a natural tone; avoid vague or overly casual wording.
+- Keep pull request descriptions casual and concise: two or three lines explaining the change, followed by bullets listing what was implemented.
+- Describe only the implemented change in commits and PR descriptions. Keep workflow step numbers and milestone or feature IDs out of both.
+- Keep the repository organized and minimal. Group supporting files in appropriate directories and ignore local state, build output, dependencies, and temporary files.
+- Describe unfinished features honestly. Do not advertise commands or integrations that do not exist.
+
+## Working guidelines
+
+### 1. Think before coding
+
+Don't assume. Don't hide confusion. Surface tradeoffs.
+
+Before implementing:
+
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them; don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### 2. Simplicity first
+
+Minimum code that solves the problem. Nothing speculative.
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### 3. Surgical changes
+
+Touch only what you must. Clean up only your own mess.
+
+When editing existing code:
+
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it; don't delete it.
+
+When your changes create orphans:
+
+- Remove imports, variables and functions that your changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: every changed line should trace directly to the user's request.
+
+### 4. Goal-driven execution
+
+Define success criteria. Loop until verified.
+
+Transform tasks into verifiable goals:
+
+- "Add validation" becomes "Write tests for invalid inputs, then make them pass".
+- "Fix the bug" becomes "Write a test that reproduces it, then make it pass".
+- "Refactor X" becomes "Ensure tests pass before and after".
+
+For multi-step tasks, state a brief plan:
+
+```
+1. [Step] -> verify: [check]
+2. [Step] -> verify: [check]
+3. [Step] -> verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+These guidelines are working if diffs have fewer unnecessary changes, fewer rewrites come from overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+---
+
 # T3 Code
 
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
@@ -70,17 +198,17 @@ The most common defect in this repo is a change that works on the path you teste
 See [00_development.md](docs/operations/00_development.md) for setup, ports, seeding (`vp run migrate-dev-db`), and [reusable dev auth](docs/operations/00_development.md#reusable-dev-credential). Agent-specific rules:
 
 - **Worktree setup:** Wait while `.t3/setup-running` names a live PID; do not run `vp i` concurrently. If no `.t3/setup-*` marker exists, run `vp i` yourself.
-- **Process lifecycle:** Start dev servers, Metro, and builds from your own shell so they exit with your session—never detach with `systemd-run`, `nohup`, `setsid`, or `tmux` unless asked. Stop background tasks with your harness's own stop (`vp` does not forward SIGTERM to child Vite/server processes).
+- **Process lifecycle:** Start dev servers, Metro, and builds from your own shell so they exit with your session; never detach with `systemd-run`, `nohup`, `setsid`, or `tmux` unless asked. Stop background tasks with your harness's own stop (`vp` does not forward SIGTERM to child Vite/server processes).
 - **Sharing (`vp run dev --share`):** Wait for `pairingUrl:` and hand the full URL to the user. Never wire `tailscale serve` by hand, open the URL yourself, or consume the user's one-time pairing link. Mint another with `node apps/server/src/bin.ts pair` if needed.
 - **Test data:** Always copy in (never symlink) and refresh `statev2.sqlite`, not `state.sqlite`. Bring `secrets` / `settings.json` only if the flow under test needs them.
 - **Extra checkouts:** Put `git worktree add` next to this worktree, not in `/tmp`, and remove it when done.
 
 ## Verifying
 
-- Before you push, run `vp run check:changed`. **Do not run repo-wide checks** (`vp check`, `vp run -r test`, `vp run -r typecheck`) unless asked—CI owns the full suite.
+- Before you push, run `vp run check:changed`. **Do not run repo-wide checks** (`vp check`, `vp run -r test`, `vp run -r typecheck`) unless asked; CI owns the full suite.
 - Iterate with `vp test run <files>` (add `-t "<name>"` for large files) and `vp run typecheck` (`effect-tsgo tsrs --noEmit`). Run `node -e` snippets from the owning package (`effect` does not resolve from repo root).
 - Proof of a fix is not automatically a permanent test: commit a new test only when it clears the keep bar in [15_testing.md](docs/internals/15_testing.md) (zero new tests is valid, and almost never add a new standalone test file for a single bug fix). Follow [15_testing.md](docs/internals/15_testing.md) for draining async work (no sleeps/polling), web browser tests (`await using screen = await render(...)`), and real-app [Scenarios](docs/internals/15_testing.md#scenarios) (`vp run scenarios:prove`).
-- Give user-visible frontend changes one integrated pass in a real client: `test-t3-app` for web, `test-t3-mobile` for mobile (primary agent only; subagents do not launch dev servers). Inspect the rendered result and walk the flow as a user using the feature—checking layout, visual hierarchy, and ergonomics—and fix anything rough until you are satisfied before handing back. Use the free `Replay (dev)` provider unless the change depends on a real provider (then pick its cheapest model, e.g. Haiku or Luna). On mobile, run `vp run mobile:install <ios|android> [device-id]` before Metro rather than rebuilding from scratch.
+- Give user-visible frontend changes one integrated pass in a real client: `test-t3-app` for web, `test-t3-mobile` for mobile (primary agent only; subagents do not launch dev servers). Inspect the rendered result and walk the flow as a user using the feature (checking layout, visual hierarchy, and ergonomics) and fix anything rough until you are satisfied before handing back. Use the free `Replay (dev)` provider unless the change depends on a real provider (then pick its cheapest model, e.g. Haiku or Luna). On mobile, run `vp run mobile:install <ios|android> [device-id]` before Metro rather than rebuilding from scratch.
 
 ## Evals
 
@@ -89,10 +217,9 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
 ## Pull requests
 
 - Never make a PR unless the developer explicitly asks you to do so.
-- `origin` is not always GitHub. Check `git remote get-url origin` before your first forge command and use that forge's CLI and skill. See [Forge mirror](docs/operations/00_development.md#forge-mirror-optional).
-- Conventional commit titles, plain language: `fix(web): new threads no longer spike CPU`.
-- Body: the problem in a sentence or two, then how you fixed it. In Verification, list your proof (including ephemeral repro output or captures); `Tests kept: none` is normal when a fix does not clear the keep bar. End with the model and harness that did the work.
-- UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub—never commit PR-only screenshots or assets.
+- In this fork, `origin` is GitHub (`Nakul-Sinha/m3sh`) and PRs target it, never upstream. See [Fork rules](#fork-rules).
+- Commit subjects and PR descriptions follow [Project rules](#project-rules). Mention verification briefly in the PR bullets when it matters; `Tests kept: none` is normal when a fix does not clear the keep bar.
+- UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub; never commit PR-only screenshots or assets.
 - One request is one PR. Split only when asked. Outside contributions follow [CONTRIBUTING.md](CONTRIBUTING.md#one-problem).
 - When babysitting: call `watch_pull_request` and end your turn. Do not poll or sleep. Verify each bot finding against the source, fix real ones, dismiss false positives with a written reason. Stay quiet when nothing is new; stop when bots are green on the latest commit.
 
@@ -104,7 +231,7 @@ Most code changes do not need an internal documentation change. Agents can read 
 - Do not document every feature, enumerate fields, methods, constants, timeouts, or migration numbers, narrate control flow, maintain file catalogs, or append PR summaries. Anything that can drift will drift; types, tests, and code already record the implementation. The glossary defines shared vocabulary; it is not a feature index.
 - A local reason the code can't show goes in a short nearby code comment. Use an internal doc when the reasoning crosses boundaries or needs context the code cannot carry well. Link to the relevant source instead of copying it.
 - When a documented decision or constraint changes, rewrite or remove the affected text. Do not append another account of the new behavior. A new internal page needs a distinct, durable reason to exist.
-- `docs/user/` helps users accomplish tasks in the shipped product's voice, without implementation details or contributor tooling. Focus on what a feature does, how to start, and anything unintuitive—not descriptions of buttons, layouts, or UI tweaks.
+- `docs/user/` helps users accomplish tasks in the shipped product's voice, without implementation details or contributor tooling. Focus on what a feature does, how to start, and anything unintuitive, not descriptions of buttons, layouts, or UI tweaks.
 - `docs/operations/` holds maintainer setup, release, and debugging runbooks. Keep end-user server instructions in `docs/user/`.
 
 ## Plans and work artifacts
