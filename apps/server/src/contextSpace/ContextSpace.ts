@@ -80,6 +80,7 @@ const EntryRow = Schema.Struct({
   removed: Schema.BooleanFromBit,
   author: Schema.fromJsonString(ContextSpaceEntry.fields.author),
 });
+const encodeAuthor = Schema.encodeSync(Schema.fromJsonString(ContextSpaceEntry.fields.author));
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(EntryRow));
 
 const storage = (cause: unknown) => new ContextSpaceError({ reason: "storage", cause });
@@ -143,7 +144,7 @@ const make = Effect.gen(function* () {
         )
         VALUES (
           ${id}, ${input.projectId}, ${input.kind}, ${input.title}, ${input.body}, 1,
-          ${nextSequence(input.projectId)}, 0, ${JSON.stringify(input.author)}, ${now}, ${now}
+          ${nextSequence(input.projectId)}, 0, ${encodeAuthor(input.author)}, ${now}, ${now}
         )
         RETURNING ${columns}
       `.pipe(Effect.mapError(storage));
@@ -164,7 +165,7 @@ const make = Effect.gen(function* () {
           removed = ${removed ? 1 : 0},
           revision = revision + 1,
           sequence = ${nextSequence(input.projectId)},
-          author_json = ${JSON.stringify(input.author)},
+          author_json = ${encodeAuthor(input.author)},
           updated_at = ${now}
         WHERE project_id = ${input.projectId}
           AND id = ${input.id}
