@@ -5,6 +5,8 @@ import {
   ContextSpaceEntry,
   ContextSpaceEntryId,
   ContextSpaceEntryKind,
+  ContextSpaceError,
+  type ContextSpaceWriteInput,
   type ProjectId,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
@@ -12,39 +14,12 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as PubSub from "effect/PubSub";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
+import * as Stream from "effect/Stream";
 
 import { contextChangeNote, contextSnapshot } from "./contextSnapshot.ts";
-
-export class ContextSpaceError extends Schema.TaggedError<ContextSpaceError>()(
-  "ContextSpaceError",
-  {
-    reason: Schema.Literals([
-      "not_found",
-      "stale_revision",
-      "body_too_large",
-      "goal_needs_user",
-      "storage",
-    ]),
-    cause: Schema.optional(Schema.Defect()),
-  },
-) {
-  override get message(): string {
-    switch (this.reason) {
-      case "not_found":
-        return "No such context space entry in this project.";
-      case "stale_revision":
-        return "The entry changed since you read it. Read it again before writing.";
-      case "body_too_large":
-        return `An entry body holds at most ${CONTEXT_SPACE_BODY_MAX_BYTES} bytes.`;
-      case "goal_needs_user":
-        return "Only the user can write the goal.";
-      case "storage":
-        return "The context space could not be read or written.";
-    }
-  }
-}
 
 export class ContextSpace extends Context.Service<
   ContextSpace,
@@ -53,6 +28,14 @@ export class ContextSpace extends Context.Service<
     readonly list: (
       projectId: ProjectId,
     ) => Effect.Effect<ReadonlyArray<ContextSpaceEntry>, ContextSpaceError>;
+    /** The project's entries now, and again after every change. */
+    readonly watch: (
+      projectId: ProjectId,
+    ) => Stream.Stream<ReadonlyArray<ContextSpaceEntry>, ContextSpaceError>;
+    readonly write: (
+      input: ContextSpaceWriteInput,
+      author: ContextSpaceAuthor,
+    ) => Effect.Effect<ContextSpaceEntry, ContextSpaceError>;
     /** What one provider session should be told with its next prompt. */
     readonly briefing: (input: {
       readonly projectId: ProjectId;
@@ -104,6 +87,7 @@ const storage = (cause: unknown) => new ContextSpaceError({ reason: "storage", c
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   const random = yield* SecureRandom.SecureRandom;
+  const changes = yield* PubSub.unbounded<ProjectId>();
 
   const columns = sql.literal(`
     id, project_id AS "projectId", kind, title, body, revision, sequence, removed,
@@ -164,7 +148,9 @@ const make = Effect.gen(function* () {
         )
         RETURNING ${columns}
       `.pipe(Effect.mapError(storage));
-      return (yield* decode(rows))[0]!;
+      const entry = (yield* decode(rows))[0]!;
+      yield* PubSub.publish(changes, input.projectId);
+      return entry;
     },
   );
 
@@ -189,7 +175,11 @@ const make = Effect.gen(function* () {
         RETURNING ${columns}
       `.pipe(Effect.mapError(storage));
       const [entry] = yield* decode(rows);
-      return entry ?? (yield* new ContextSpaceError({ reason: "stale_revision" }));
+      if (entry === undefined) {
+        return yield* new ContextSpaceError({ reason: "stale_revision" });
+      }
+      yield* PubSub.publish(changes, input.projectId);
+      return entry;
     },
   );
 
@@ -221,7 +211,34 @@ const make = Effect.gen(function* () {
     },
   );
 
-  return ContextSpace.of({ list, briefing, get, create, update });
+  const write: ContextSpace["Service"]["write"] = Effect.fn("ContextSpace.write")(
+    function* (input, author) {
+      const { projectId, id, expectedRevision, kind, title, body, removed } = input;
+      if (id === undefined) {
+        if (kind === undefined || title === undefined || body === undefined) {
+          return yield* new ContextSpaceError({ reason: "incomplete" });
+        }
+        return yield* create({ projectId, kind, title, body, author });
+      }
+      if (expectedRevision === undefined) {
+        return yield* new ContextSpaceError({ reason: "incomplete" });
+      }
+      return yield* update({ projectId, id, expectedRevision, title, body, removed, author });
+    },
+  );
+
+  // Subscribe before the first read, so no change falls between them.
+  const watch: ContextSpace["Service"]["watch"] = (projectId) =>
+    Stream.unwrap(
+      Effect.map(PubSub.subscribe(changes), (subscription) =>
+        Stream.concat(
+          Stream.make(projectId),
+          Stream.fromSubscription(subscription).pipe(Stream.filter((id) => id === projectId)),
+        ).pipe(Stream.mapEffect(() => list(projectId))),
+      ),
+    );
+
+  return ContextSpace.of({ list, watch, write, briefing, get, create, update });
 });
 
 export const layer = Layer.effect(ContextSpace, make);

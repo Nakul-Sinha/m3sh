@@ -5,6 +5,13 @@ import {
   OrchestrationV2SearchThreadsInput,
   OrchestrationV2SearchThreadsResult,
 } from "./orchestrationV2.ts";
+import {
+  ContextSpaceEntry,
+  ContextSpaceError,
+  ContextSpaceSnapshot,
+  ContextSpaceSubscribeInput,
+  ContextSpaceWriteInput,
+} from "./contextSpace.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMcpServers,
@@ -691,6 +698,9 @@ export const WS_METHODS = {
   workflowsGetDefinition: "workflows.getDefinition",
   workflowsSaveDefinition: "workflows.saveDefinition",
   workflowsDeleteDefinition: "workflows.deleteDefinition",
+
+  contextSpaceSubscribe: "contextSpace.subscribe",
+  contextSpaceWrite: "contextSpace.write",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   scheduledTasksUpsert: "scheduledTasks.upsert",
@@ -2602,6 +2612,19 @@ const WsWorkflowsDeleteDefinitionRpc = Rpc.make(WS_METHODS.workflowsDeleteDefini
   error: EnvironmentAuthorizationError,
 });
 
+const WsContextSpaceSubscribeRpc = Rpc.make(WS_METHODS.contextSpaceSubscribe, {
+  payload: ContextSpaceSubscribeInput,
+  success: ContextSpaceSnapshot,
+  error: Schema.Union([ContextSpaceError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsContextSpaceWriteRpc = Rpc.make(WS_METHODS.contextSpaceWrite, {
+  payload: ContextSpaceWriteInput,
+  success: ContextSpaceEntry,
+  error: Schema.Union([ContextSpaceError, EnvironmentAuthorizationError]),
+});
+
 const WsScheduledTasksSubscribeRpc = Rpc.make(WS_METHODS.scheduledTasksSubscribe, {
   payload: ScheduledTaskListInput,
   success: ScheduledTaskListResult,
@@ -2794,6 +2817,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsGetDefinitionRpc,
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
+  WsContextSpaceSubscribeRpc,
+  WsContextSpaceWriteRpc,
   WsScheduledTasksSubscribeRpc,
   WsScheduledTasksUpsertRpc,
   WsScheduledTasksSetEnabledRpc,
