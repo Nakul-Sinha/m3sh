@@ -22365,6 +22365,7 @@
   "d013fecdabd3c75f": "Domyślnie zaczynaj nowe worktree od zdalnego repo",
   "f679a90b37c71003": "Tworzenie",
   "c7dc5fc7033b8b8f": "Gałęzie",
+  "8233604e2b7676ac": "Zezwól na odczyt użycia",
   "91cc78b8513ee55c": [["domains"], " i ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [
@@ -24118,6 +24119,10 @@
   "7ac83c5d3de4625e": [["names"], " i jeszcze ", ["count"]],
   "2b2b26d531b9208f": [["count"], " równolegle"],
   "fcec2af28d2309e2": [["count"], " działa"],
+  "dc2dba10a4ff852d": [["percent"], "% pozostało"],
+  "7783246c7e690305": ["reset za ", ["time"]],
+  "01fc9f76f59fca54": "Konta",
+  "acf61e222a12bbef": "Pokaż wszystkie wątki",
   "d705a8ecb8581a52": "Pyta Cię",
   "59242bf7656eda70": "Wstrzymane",
   "8abb35a2b7c99f0a": "Kroki do tej pory",

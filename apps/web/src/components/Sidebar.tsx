@@ -163,6 +163,8 @@ import {
   readEnvironmentThreadGroupsEnabled,
 } from "../state/entities";
 import { environmentPresentations } from "../state/presentation";
+import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
+import { sidebarAccountFilterAtom } from "../state/accountFilter";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { environmentProjects } from "../state/projects";
 import { threadEnvironment } from "../state/threads";
@@ -270,6 +272,7 @@ import {
   SidebarThreadGroup,
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
+import { SidebarAccounts } from "./sidebar/SidebarAccounts";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
@@ -1185,10 +1188,20 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
   const threads = useQuietThreadShells(isSearchingThreads);
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
+  const accountFilter = useAtomValue(sidebarAccountFilterAtom);
+  const accountEnvironmentId = useAtomValue(primaryEnvironmentIdAtom);
+  const accountThreads =
+    accountFilter === null
+      ? threads
+      : threads.filter(
+          (thread) =>
+            thread.environmentId === accountEnvironmentId &&
+            thread.providerInstanceId === accountFilter,
+        );
   const listedThreads =
     promotingDraftThreadKeys.length === 0
-      ? threads
-      : threads.map((thread) =>
+      ? accountThreads
+      : accountThreads.map((thread) =>
           promotingDraftThreadKeys.includes(threadShellKey(thread))
             ? asLaunchingThread(thread)
             : thread,
@@ -4163,6 +4176,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
+      <div className="px-2 empty:hidden">
+        <SidebarAccounts />
+      </div>
       <SidebarChromeFooter />
     </SidebarFolderDrop>
   );

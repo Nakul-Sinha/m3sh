@@ -20889,6 +20889,7 @@
   "d013fecdabd3c75f": "Iniciar novos worktrees do remoto por padrão",
   "f679a90b37c71003": "Criação",
   "c7dc5fc7033b8b8f": "Branches",
+  "8233604e2b7676ac": "Permitir ver o uso",
   "91cc78b8513ee55c": [["domains"], " e ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [
@@ -22502,6 +22503,10 @@
   "7ac83c5d3de4625e": [["names"], " e mais ", ["count"]],
   "2b2b26d531b9208f": [["count"], " em paralelo"],
   "fcec2af28d2309e2": [["count"], " em execução"],
+  "dc2dba10a4ff852d": [["percent"], "% restante"],
+  "7783246c7e690305": ["redefine em ", ["time"]],
+  "01fc9f76f59fca54": "Contas",
+  "acf61e222a12bbef": "Mostrar todas as conversas",
   "d705a8ecb8581a52": "Pergunta a você",
   "59242bf7656eda70": "Pausada",
   "8abb35a2b7c99f0a": "Etapas até agora",

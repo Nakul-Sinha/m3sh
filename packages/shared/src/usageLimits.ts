@@ -1186,3 +1186,51 @@ export function collectProviderUsageLimits(
   }
   return { createdAt: DateTime.formatIso(DateTime.makeUnsafe(now)), accounts, notices };
 }
+
+export type AccountUsageState = "ok" | "low" | "critical" | "handover" | "exhausted" | "unknown";
+
+export type AccountUsage =
+  | { readonly state: "unknown" }
+  | {
+      readonly state: Exclude<AccountUsageState, "unknown">;
+      readonly remainingPercent: number;
+      /** The window closest to running out. */
+      readonly window: ServerProviderUsageWindow;
+    };
+
+function usageState(remaining: number): Exclude<AccountUsageState, "unknown"> {
+  if (remaining <= 0) return "exhausted";
+  if (remaining <= 5) return "handover";
+  if (remaining <= 10) return "critical";
+  return remaining <= 20 ? "low" : "ok";
+}
+
+/** How much an account has left, for one model or (without one) across all its windows. */
+export function accountUsage(
+  provider: Pick<ServerProvider, "driver" | "usageLimits">,
+  now: number,
+  model?: string,
+): AccountUsage {
+  const limits = provider.usageLimits;
+  if (!limits || limits.needsUsageAccess || limits.unavailable) return { state: "unknown" };
+  // Codex spends a seat's credit cap only past its plan windows.
+  const hasCodexPlanWindows =
+    provider.driver === "codex" &&
+    limits.windows.some((window) => window.id === "primary" || window.id === "secondary");
+  const applicable = limits.windows.filter(
+    (window) =>
+      (model === undefined || window.modelIds === undefined || window.modelIds.includes(model)) &&
+      !(hasCodexPlanWindows && window.id === "individual"),
+  );
+  // A window that has reset since the reading says nothing until it is read again.
+  const current = applicable.filter((window) => {
+    const resetsAt = resetMillis(window);
+    return resetsAt === null || resetsAt > now || resetsAt <= Date.parse(limits.checkedAt);
+  });
+  const [worst] = [...current].sort((a, b) => b.usedPercent - a.usedPercent);
+  if (!worst) return { state: "unknown" };
+  const remaining = remainingPercent(worst);
+  const state = usageState(remaining);
+  if (state === "ok" && current.length < applicable.length) return { state: "unknown" };
+  return { state, remainingPercent: remaining, window: worst };
+}
