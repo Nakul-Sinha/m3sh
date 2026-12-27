@@ -407,6 +407,7 @@ export function applyServerSettingsPatch(
     secretProviders: secretProvidersPatch,
     sourceControlHosts: sourceControlHostsPatch,
     usagePriceOverrides: usagePriceOverridesPatch,
+    accountDefaultModelSelections: accountDefaultModelSelectionsPatch,
     usageModelAliases: usageModelAliasesPatch,
     mcpServers: mcpServersPatch,
     // Entry replacement: deepMerge would keep keys the client meant to clear.
@@ -627,6 +628,14 @@ export function applyServerSettingsPatch(
       : {}),
     ...(secretProvidersPatch !== undefined
       ? { secretProviders: mergeSettingsEntries(current.secretProviders, secretProvidersPatch) }
+      : {}),
+    ...(accountDefaultModelSelectionsPatch !== undefined
+      ? {
+          accountDefaultModelSelections: mergeSettingsEntries(
+            current.accountDefaultModelSelections,
+            accountDefaultModelSelectionsPatch,
+          ),
+        }
       : {}),
     ...(usagePriceOverridesPatch !== undefined
       ? {

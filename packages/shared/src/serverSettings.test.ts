@@ -710,3 +710,22 @@ describe("resolveSpeechPostProcessingModelSelection", () => {
     ).toBeNull();
   });
 });
+
+describe("account default models", () => {
+  it("sets one account's default and removes it with null", () => {
+    const codex = ProviderInstanceId.make("codex");
+    const work = ProviderInstanceId.make("codex_work");
+    const selection = (instanceId: typeof codex) => ({ instanceId, model: "gpt-6-astra" });
+    const both = applyServerSettingsPatch(
+      applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+        accountDefaultModelSelections: { [codex]: selection(codex) },
+      }),
+      { accountDefaultModelSelections: { [work]: selection(work) } },
+    );
+    expect(Object.keys(both.accountDefaultModelSelections)).toEqual([codex, work]);
+    expect(
+      applyServerSettingsPatch(both, { accountDefaultModelSelections: { [codex]: null } })
+        .accountDefaultModelSelections,
+    ).toEqual({ [work]: selection(work) });
+  });
+});

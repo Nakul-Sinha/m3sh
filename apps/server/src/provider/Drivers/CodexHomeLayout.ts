@@ -99,6 +99,12 @@ const CodexShadowHomeContext = {
   effectiveHomePath: Schema.String,
 };
 
+function isPermissionError(error: unknown): boolean {
+  if (!PlatformError.isPlatformError(error)) return false;
+  const cause = error.reason.cause;
+  return typeof cause === "object" && cause !== null && "code" in cause && cause.code === "EPERM";
+}
+
 export class CodexShadowHomeFileSystemError extends Schema.TaggedError<CodexShadowHomeFileSystemError>()(
   "CodexShadowHomeFileSystemError",
   {
@@ -112,7 +118,12 @@ export class CodexShadowHomeFileSystemError extends Schema.TaggedError<CodexShad
 ) {
   override get message(): string {
     const target = this.targetPath === undefined ? "" : ` to '${this.targetPath}'`;
-    return `Codex shadow home filesystem operation '${this.operation}' failed for '${this.path}'${target}.`;
+    // Only Windows refuses a link for lack of rights.
+    const hint =
+      this.operation === "symlink" && isPermissionError(this.cause)
+        ? " Turn on Developer Mode (Settings > System > For developers), then restart."
+        : "";
+    return `Codex shadow home filesystem operation '${this.operation}' failed for '${this.path}'${target}.${hint}`;
   }
 }
 

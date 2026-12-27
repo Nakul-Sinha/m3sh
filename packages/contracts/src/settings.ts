@@ -1708,6 +1708,11 @@ export const ServerSettings = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed(92)),
   ),
 
+  /** The model and effort a thread gets when an account is chosen without one. */
+  accountDefaultModelSelections: Schema.Record(ProviderInstanceId, ModelSelection).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
+
   usagePriceOverrides: Schema.Record(TrimmedNonEmptyString, UsageModelPriceOverride).pipe(
     Schema.withDecodingDefault(Effect.succeed({})),
   ),
@@ -2354,6 +2359,10 @@ export const ServerSettingsPatch = Schema.Struct({
 
   usagePriceOverrides: Schema.optionalKey(
     Schema.Record(TrimmedNonEmptyString, Schema.NullOr(UsageModelPriceOverride)),
+  ),
+
+  accountDefaultModelSelections: Schema.optionalKey(
+    Schema.Record(ProviderInstanceId, Schema.NullOr(ModelSelection)),
   ),
 
   usageModelAliases: Schema.optionalKey(

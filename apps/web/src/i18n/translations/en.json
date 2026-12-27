@@ -20618,6 +20618,7 @@
   "d013fecdabd3c75f": "Start new worktrees from remote by default",
   "f679a90b37c71003": "Creation",
   "c7dc5fc7033b8b8f": "Branches",
+  "3091c49599294498": "Fix",
   "8233604e2b7676ac": "Allow usage",
   "91cc78b8513ee55c": [["domains"], " and ", ["last"]],
   "ef7f1a8e77e6e07d": [
@@ -20776,6 +20777,7 @@
   "7044ba9a74911be1": "Project overview",
   "cb8537abe04821da": "name icon emoji image checkout remove delete",
   "6a8eb002d70c2a5f": "Default model",
+  "ce9086e1715e9e20": "Used for new threads on this account when no other default applies.",
   "467875da50db85b7": "new thread project provider reasoning effort",
   "7faaa0f1c83fec5b": "fallback agent provider out of usage new threads",
   "6d8e3d01a4c7a48f": "new thread default runtime mode supervised approvals auto accept edits full access",

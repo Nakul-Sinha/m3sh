@@ -68,6 +68,7 @@ import { ProviderAccentColorPicker } from "./ProviderAccentColorPicker";
 import { RedactedSensitiveText } from "./RedactedSensitiveText";
 import { PROVIDER_PRESENTATION } from "../usage/usageProviders";
 import { UsageAccessReads } from "../usage/UsageAccessReads";
+import { ProviderDefaultModelRow } from "./ProviderDefaultModelRow";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import { AcpSessionManagementSection } from "./AcpSessionManagementSection";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
@@ -1447,6 +1448,14 @@ export function ProviderInstanceCard({
             </div>
           }
         />
+        {environmentId && liveProvider && enabled ? (
+          <ProviderDefaultModelRow
+            environmentId={environmentId}
+            instanceId={instanceId}
+            provider={liveProvider}
+            readOnly={readOnly}
+          />
+        ) : null}
         {readsUsage ? (
           <SettingsRow
             title={gt`Usage access`}
