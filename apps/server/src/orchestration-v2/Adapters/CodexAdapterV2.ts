@@ -9,6 +9,7 @@ import {
 import { historyResponseItems } from "@t3tools/provider-core/server/handoffBudget";
 import { makeProviderTextDeltaCoalescer } from "./ProviderTextDeltaCoalescer.ts";
 import { repeatsAttachmentPrompt } from "./promptSuggestion.ts";
+import { readCodexModelWindows } from "./codexModelWindows.ts";
 import {
   mcpToolPresentation,
   type McpToolPresentation,
@@ -2321,6 +2322,14 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           environment: resolvedRuntime?.environment ?? adapterOptions.environment,
         });
         const codexZone = codexTimeZone(resolvedRuntime?.environment ?? adapterOptions.environment);
+        const codexHome =
+          (resolvedRuntime?.config ?? adapterOptions.settings).homePath ||
+          (resolvedRuntime?.environment ?? adapterOptions.environment).CODEX_HOME ||
+          expandHomePath("~/.codex", yield* HostProcess.HomeDirectory);
+        const modelWindows = yield* readCodexModelWindows(
+          fileSystem,
+          `${codexHome}/models_cache.json`,
+        );
         const additionalContextByThread = yield* Ref.make(
           new Map<string, NonNullable<CodexTurnStartParams["additionalContext"]>>(),
         );
@@ -8922,6 +8931,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           },
           events: Stream.fromEffectRepeat(Queue.take(events)),
           canReuseContextUsage: canReuseCodexContextUsage,
+          getModelContextWindow: (selection) => modelWindows.get(selection.model),
           normalizeThreadLoadModelSelection: normalizeCodexThreadLoadModelSelection,
           // Exec sessions, background terminals and subagents all live in the app-server process.
           backgroundTasksEndWithProcess: true,
