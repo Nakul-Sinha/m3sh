@@ -15,6 +15,8 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 
+import { contextChangeNote, contextSnapshot } from "./contextSnapshot.ts";
+
 export class ContextSpaceError extends Schema.TaggedError<ContextSpaceError>()(
   "ContextSpaceError",
   {
@@ -51,6 +53,13 @@ export class ContextSpace extends Context.Service<
     readonly list: (
       projectId: ProjectId,
     ) => Effect.Effect<ReadonlyArray<ContextSpaceEntry>, ContextSpaceError>;
+    /** What one provider session should be told with its next prompt. */
+    readonly briefing: (input: {
+      readonly projectId: ProjectId;
+      readonly threadId: string;
+      readonly providerThreadId: string;
+      readonly nativeThreadId: string | null;
+    }) => Effect.Effect<ContextBriefing, ContextSpaceError>;
     readonly get: (
       projectId: ProjectId,
       id: ContextSpaceEntryId,
@@ -74,6 +83,13 @@ export class ContextSpace extends Context.Service<
     }) => Effect.Effect<ContextSpaceEntry, ContextSpaceError>;
   }
 >()("t3/contextSpace/ContextSpace") {}
+
+export interface ContextBriefing {
+  /** Empty when the session has nothing new to hear. */
+  readonly text: string;
+  /** Call once the provider accepted the prompt that carried `text`. */
+  readonly delivered: Effect.Effect<void, ContextSpaceError>;
+}
 
 const EntryRow = Schema.Struct({
   ...ContextSpaceEntry.fields,
@@ -177,7 +193,35 @@ const make = Effect.gen(function* () {
     },
   );
 
-  return ContextSpace.of({ list, get, create, update });
+  const briefing: ContextSpace["Service"]["briefing"] = Effect.fn("ContextSpace.briefing")(
+    function* (input) {
+      const [seen] = yield* sql<{ nativeThreadId: string | null; sequence: number }>`
+        SELECT native_thread_id AS "nativeThreadId", sequence FROM context_space_deliveries
+        WHERE provider_thread_id = ${input.providerThreadId}
+      `.pipe(Effect.mapError(storage));
+      const entries = yield* list(input.projectId);
+      // A replaced native session remembers nothing, so it gets the whole snapshot again.
+      const sameSession =
+        seen !== undefined &&
+        (seen.nativeThreadId === null || seen.nativeThreadId === input.nativeThreadId);
+      const text = sameSession
+        ? contextChangeNote(entries, { sinceSequence: seen.sequence, threadId: input.threadId })
+        : contextSnapshot(entries);
+      const sequence = entries.at(-1)?.sequence ?? 0;
+      return {
+        text: text ?? "",
+        delivered: sql`
+          INSERT INTO context_space_deliveries (provider_thread_id, native_thread_id, sequence)
+          VALUES (${input.providerThreadId}, ${input.nativeThreadId}, ${sequence})
+          ON CONFLICT (provider_thread_id) DO UPDATE SET
+            native_thread_id = excluded.native_thread_id,
+            sequence = excluded.sequence
+        `.pipe(Effect.asVoid, Effect.mapError(storage)),
+      };
+    },
+  );
+
+  return ContextSpace.of({ list, briefing, get, create, update });
 });
 
 export const layer = Layer.effect(ContextSpace, make);

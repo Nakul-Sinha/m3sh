@@ -102,4 +102,42 @@ it.layer(layer)("ContextSpace", (it) => {
       );
     }),
   );
+
+  it.effect("tells a session once, then only what others changed", () =>
+    Effect.gen(function* () {
+      const space = yield* ContextSpace.ContextSpace;
+      const projectId = ProjectId.make("project-d");
+      const tell = (nativeThreadId: string) =>
+        space.briefing({
+          projectId,
+          threadId: "thread-b",
+          providerThreadId: "provider-b",
+          nativeThreadId,
+        });
+      yield* space.create({
+        projectId,
+        kind: "plan",
+        title: "Plan",
+        body: "Step one",
+        author: user,
+      });
+      const first = yield* tell("native-1");
+      assert.include(first.text, "Step one");
+      yield* first.delivered;
+      assert.equal((yield* tell("native-1")).text, "");
+
+      yield* space.create({
+        projectId,
+        kind: "decision",
+        title: "Use SQLite",
+        body: "No server.",
+        author: agent,
+      });
+      const change = yield* tell("native-1");
+      assert.include(change.text, "Use SQLite");
+      assert.notInclude(change.text, "Step one");
+      // A replaced native session starts over.
+      assert.include((yield* tell("native-2")).text, "Step one");
+    }),
+  );
 });

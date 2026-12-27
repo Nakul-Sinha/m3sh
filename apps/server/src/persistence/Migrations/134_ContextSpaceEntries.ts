@@ -23,4 +23,12 @@ export default Effect.gen(function* () {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_context_space_entries_project_sequence
     ON context_space_entries (project_id, sequence)
   `;
+  // How far into its project's space each provider thread's native session has been told.
+  yield* sql`
+    CREATE TABLE IF NOT EXISTS context_space_deliveries (
+      provider_thread_id TEXT PRIMARY KEY,
+      native_thread_id TEXT,
+      sequence INTEGER NOT NULL
+    )
+  `;
 });
