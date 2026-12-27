@@ -17,7 +17,6 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {
   contextUsageForHandoff,
-  DEFAULT_HANDOFF_TOKEN_CAP,
   handoffBudget,
   handoffByteCap,
   handoffCoverage,
@@ -233,7 +232,7 @@ describe("handoff budget", () => {
           exitCode: 0,
         }),
       )!;
-    const budget = handoffByteCap(DEFAULT_HANDOFF_TOKEN_CAP);
+    const budget = 64_000;
     const conversationIds = (candidates: ReadonlyArray<OrchestrationV2HistoricalMessage>) =>
       candidates
         .filter((m) => m.kind === "user_message" || m.kind === "assistant_message")
@@ -291,7 +290,7 @@ describe("handoff budget", () => {
       nativeContextEstimate: 0,
       modelContextWindow: 32_000,
     };
-    assert.isBelow(handoffBudget(base), 16_000);
+    assert.isBelow(handoffBudget(base), handoffByteCap(16_000));
     assert.isBelow(handoffBudget({ ...base, nativeContextEstimate: 8_000 }), handoffBudget(base));
     assert.equal(handoffBudget({ ...base, userText: "界".repeat(30_000) }), 0);
     assert.equal(
@@ -330,21 +329,39 @@ describe("handoff budget", () => {
             contextUsage: { usedTokens: 0, maxTokens: 1_000_000 },
           },
         }),
-        64_000,
+        handoffByteCap(64_000),
       );
     }
-    assert.equal(handoffBudget({ ...base, tokenCap: 2_000 }), 8_000);
+    assert.equal(handoffBudget({ ...base, tokenCap: 2_000 }), handoffByteCap(2_000));
     // The work reserve never takes more than half of a small local window.
-    for (const [modelContextWindow, nativeContextEstimate, expected] of [
-      [8_192, 0, 4_086],
-      [32_768, 0, 16_758],
-      [131_072, 50_000, 48_294],
+    for (const [modelContextWindow, nativeContextEstimate, tokens] of [
+      [8_192, 0, 4_093],
+      [32_768, 0, 16_765],
+      [131_072, 50_000, 48_301],
     ] as const) {
       assert.equal(
         handoffBudget({ ...base, tokenCap: 64_000, modelContextWindow, nativeContextEstimate }),
-        expected,
+        handoffByteCap(tokens),
       );
     }
+  });
+
+  it("sizes history to a quarter of the window, between 16k and 100k tokens", () => {
+    const tokens = (modelContextWindow: number) =>
+      Math.round(
+        handoffBudget({
+          userText: "Continue",
+          attachments: [],
+          providerThread,
+          nativeContextEstimate: 0,
+          modelContextWindow,
+        }) /
+          (4 / 1.15),
+      );
+    assert.equal(tokens(48_000), 16_000);
+    assert.equal(tokens(128_000), 32_000);
+    assert.equal(tokens(200_000), 50_000);
+    assert.equal(tokens(1_000_000), 100_000);
   });
 
   it("keeps measured occupancy across a model change", () => {
@@ -429,7 +446,7 @@ describe("handoff budget", () => {
         nativeContextEstimate: 0,
         modelContextWindow: preserved?.maxTokens,
       }),
-      64_000,
+      handoffByteCap(16_000),
     );
     assert.equal(
       handoffBudget({

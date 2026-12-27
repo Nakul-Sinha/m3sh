@@ -25,10 +25,7 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Deferred from "effect/Deferred";
 
-import {
-  DEFAULT_HANDOFF_TOKEN_CAP,
-  handoffBudget,
-} from "@t3tools/provider-core/server/handoffBudget";
+import { handoffBudget, handoffByteCap } from "@t3tools/provider-core/server/handoffBudget";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
 import { CursorDriver } from "./driver.ts";
@@ -332,7 +329,7 @@ it.layer(layerTest)("CursorDriver", (it) => {
           model: sentModels.at(-1),
           window,
           allowance: handoffBudget({
-            tokenCap: DEFAULT_HANDOFF_TOKEN_CAP,
+            tokenCap: 16_000,
             userText: "Continue.",
             attachments: [],
             providerThread,
@@ -386,12 +383,12 @@ it.layer(layerTest)("CursorDriver", (it) => {
         beforeCatalog: {
           model: { id: "claude-opus-5-5", params: [{ id: "context", value: "1m" }] },
           window: 1_000_000,
-          allowance: 64_000,
+          allowance: handoffByteCap(16_000),
         },
         catalogDefault: {
           model: { id: "claude-opus-5-5", params: [{ id: "context", value: "1m" }] },
           window: 1_000_000,
-          allowance: 64_000,
+          allowance: handoffByteCap(16_000),
         },
         explicitWindow: {
           model: { id: "claude-opus-5-5", params: [{ id: "context", value: "500k" }] },
