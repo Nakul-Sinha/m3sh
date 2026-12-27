@@ -34,6 +34,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderLatestVersions";
 import * as ModelManifest from "./ModelManifest.ts";
 import { applyProviderCompatibility } from "./providerCompatibility.ts";
+import { fakeUsageFileConfig, readFakeUsage, withFakeUsage } from "./fakeUsage.ts";
 import * as ServerConfig from "../config.ts";
 import { refreshPathFromLoginShell, refreshWindowsPath } from "../os-jank.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
@@ -664,6 +665,7 @@ export const layer = Layer.effect(
       };
     });
 
+    const fakeUsageFile = yield* fakeUsageFileConfig.pipe(Effect.orElseSucceed(() => ""));
     const upsertProviders = Effect.fn("upsertProviders")(function* (
       nextProviders: ReadonlyArray<ServerProvider>,
       options?: {
@@ -673,6 +675,9 @@ export const layer = Layer.effect(
       },
     ) {
       const manifest = yield* manifestService.current;
+      const fakeUsage = yield* readFakeUsage(fakeUsageFile).pipe(
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+      );
       const nextProvidersWithUpdateState = yield* Effect.forEach(
         nextProviders,
         applyProviderUpdateState,
@@ -701,7 +706,7 @@ export const layer = Layer.effect(
 
           const providers = orderProviderSnapshots(
             [...mergedProviders.values()].map((provider) =>
-              classifyCompatibility(provider, manifest),
+              withFakeUsage(classifyCompatibility(provider, manifest), fakeUsage),
             ),
           );
           const providersToPersist = providers.filter((provider) =>
@@ -726,6 +731,14 @@ export const layer = Layer.effect(
 
       return providers;
     });
+
+    if (fakeUsageFile !== "") {
+      yield* Effect.sleep("2 seconds").pipe(
+        Effect.andThen(upsertProviders([], { persist: false })),
+        Effect.forever,
+        Effect.forkScoped,
+      );
+    }
 
     const compatibilityRefreshRunning = yield* Ref.make(false);
     // Reclassify the current model after fetch; republishing the old probe could overwrite newer health results.

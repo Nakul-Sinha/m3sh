@@ -256,11 +256,11 @@ Order matters. Each phase leaves the app working and is one pull request. Steps 
 Goal: a safe, measured starting point.
 
 - [x] 0.1 Write `docs/operations/06_agent-workflow.md` from section 9 and link it from AGENTS.md.
-- [~] 0.1b Run CI on the fork with GitHub-hosted runners, and turn off the upstream release, preview and mobile workflows.
+- [x] 0.1b Run CI on the fork with GitHub-hosted runners, and turn off the upstream release, preview and mobile workflows.
 - [ ] 0.2 Free space. C: had about 15 GB free on 2026-12-27. Point dev state and worktrees at G:. Stop if C: is under 10 GB.
 - [ ] 0.3 Run the app from this checkout (`vp run dev`, then `vp run dev:desktop`) with the Replay provider. Fix only what blocks it on Windows.
 - [ ] 0.4 Record baselines: `profile:startup`, `report:client`, `report:server`, `report:wire`. Keep results outside the repo.
-- [ ] 0.5 Add a dev-only way to set fake usage on an instance. Phases 1, 6 and 7 cannot be tested without it.
+- [x] 0.5 Add a dev-only way to set fake usage on an instance. Phases 1, 6 and 7 cannot be tested without it.
 - [ ] 0.6 Spike: steer a running Claude turn and a running Codex turn to stop and write a brief. Record how long each takes and what it costs.
 - [ ] 0.7 Spike: one Codex shadow home on G: with Windows junctions. Confirm a thread resumes across two Codex accounts.
 
@@ -463,4 +463,5 @@ No continuously running animations.
 
 Newest first. One entry per session: date, account, steps, result, next action.
 
+- 2026-12-27 (Claude): CI runs on the fork (PR 2). Workflow doc and fake usage override done. On Windows 5 tests in `ProviderRegistry.test.ts` fail with or without local changes and pass in CI. Next: steps 0.3 and 0.4.
 - 2026-12-27: Plan written. Next: step 0.1.
