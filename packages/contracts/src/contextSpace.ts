@@ -52,3 +52,55 @@ export const ContextSpaceEntry = Schema.Struct({
   updatedAt: Schema.String,
 });
 export type ContextSpaceEntry = typeof ContextSpaceEntry.Type;
+
+export class ContextSpaceError extends Schema.TaggedError<ContextSpaceError>()(
+  "ContextSpaceError",
+  {
+    reason: Schema.Literals([
+      "not_found",
+      "stale_revision",
+      "body_too_large",
+      "goal_needs_user",
+      "incomplete",
+      "storage",
+    ]),
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    switch (this.reason) {
+      case "not_found":
+        return "No such context space entry in this project.";
+      case "stale_revision":
+        return "The entry changed since you read it. Read it again before writing.";
+      case "body_too_large":
+        return `An entry body holds at most ${CONTEXT_SPACE_BODY_MAX_BYTES} bytes.`;
+      case "goal_needs_user":
+        return "Only the user can write the goal.";
+      case "incomplete":
+        return "A new entry needs a kind, title and body; a change needs the revision it read.";
+      case "storage":
+        return "The context space could not be read or written.";
+    }
+  }
+}
+
+export const ContextSpaceSubscribeInput = Schema.Struct({ projectId: ProjectId });
+
+export const ContextSpaceSnapshot = Schema.Struct({
+  /** Includes removed entries, so they can be restored. */
+  entries: Schema.Array(ContextSpaceEntry),
+});
+export type ContextSpaceSnapshot = typeof ContextSpaceSnapshot.Type;
+
+/** A write by the user: a new entry without `id`, else a change to the named revision. */
+export const ContextSpaceWriteInput = Schema.Struct({
+  projectId: ProjectId,
+  id: Schema.optionalKey(ContextSpaceEntryId),
+  expectedRevision: Schema.optionalKey(PositiveInt),
+  kind: Schema.optionalKey(ContextSpaceEntryKind),
+  title: Schema.optionalKey(TrimmedNonEmptyString),
+  body: Schema.optionalKey(Schema.String),
+  removed: Schema.optionalKey(Schema.Boolean),
+});
+export type ContextSpaceWriteInput = typeof ContextSpaceWriteInput.Type;

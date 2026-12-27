@@ -1,4 +1,8 @@
-import { type ContextSpaceEntry, OrchestratorMcpFailure } from "@t3tools/contracts";
+import {
+  type ContextSpaceEntry,
+  type ContextSpaceError,
+  OrchestratorMcpFailure,
+} from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 
 import * as ContextSpace from "../../../contextSpace/ContextSpace.ts";
@@ -11,7 +15,7 @@ import { ContextSpaceToolkit } from "./tools.ts";
 const invalid = (message: string) =>
   new OrchestratorMcpFailure({ code: "invalid_request", message });
 
-const failure = (error: ContextSpace.ContextSpaceError) =>
+const failure = (error: ContextSpaceError) =>
   error.reason === "storage" ? unavailable() : invalid(error.message);
 
 const summary = ({ id, kind, title, revision, removed }: ContextSpaceEntry) => ({
@@ -62,22 +66,20 @@ const handlers = {
         threadId: thread.threadId,
         providerInstanceId: thread.providerInstanceId,
       } as const;
-      if (id === undefined) {
-        if (kind === undefined || title === undefined || body === undefined) {
-          return yield* invalid("A new entry needs `kind`, `title` and `body`.");
-        }
-        return summary(
-          yield* space
-            .create({ projectId, kind, title, body, author })
-            .pipe(Effect.mapError(failure)),
-        );
-      }
-      if (expectedRevision === undefined) {
-        return yield* invalid("Changing an entry needs the `expectedRevision` you read.");
-      }
       return summary(
         yield* space
-          .update({ projectId, id, expectedRevision, title, body, removed, author })
+          .write(
+            {
+              projectId,
+              ...(id === undefined ? {} : { id }),
+              ...(expectedRevision === undefined ? {} : { expectedRevision }),
+              ...(kind === undefined ? {} : { kind }),
+              ...(title === undefined ? {} : { title }),
+              ...(body === undefined ? {} : { body }),
+              ...(removed === undefined ? {} : { removed }),
+            },
+            author,
+          )
           .pipe(Effect.mapError(failure)),
       );
     }),

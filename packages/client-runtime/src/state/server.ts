@@ -2189,6 +2189,14 @@ export function createServerEnvironmentAtoms<R, E>(
         return Atom.make((get) => snapshot(get)?.definition?.revision);
       },
     }),
+    contextSpaceLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:context-space:live",
+      tag: WS_METHODS.contextSpaceSubscribe,
+    }),
+    writeContextSpace: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:context-space:write",
+      tag: WS_METHODS.contextSpaceWrite,
+    }),
     scheduledTasksLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:scheduled-tasks:live",
       tag: WS_METHODS.scheduledTasksSubscribe,
