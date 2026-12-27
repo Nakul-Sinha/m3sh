@@ -10,6 +10,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   type LimitAccount,
+  accountUsage,
   collectProviderUsageLimits,
   sameUsageLimitCommandCoverage,
   withUsageLimitsCommands,
@@ -1231,5 +1232,42 @@ describe("sameUsageLimitCommandCoverage", () => {
     ];
     expect(sameUsageLimitCommandCoverage(withCodex, withCodexLater)).toBe(true);
     expect(sameUsageLimitCommandCoverage(withCodex, [{ ...base, accounts: [] }])).toBe(false);
+  });
+});
+
+describe("accountUsage", () => {
+  const now = Date.parse("2026-01-01T12:00:00.000Z");
+  const window = (id: string, usedPercent: number, extra: object = {}) => ({
+    id,
+    kind: "session" as const,
+    label: id,
+    usedPercent,
+    ...extra,
+  });
+  const provider = (...windows: ReturnType<typeof window>[]) => ({
+    driver: ProviderDriverKind.make("claudeAgent"),
+    usageLimits: { checkedAt: "2026-01-01T11:00:00.000Z", windows },
+  });
+
+  it("reports the window closest to running out, scoped to the model when given", () => {
+    const account = provider(window("five_hour", 40), window("opus", 96, { modelIds: ["opus"] }));
+    expect(accountUsage(account, now)).toMatchObject({ state: "handover", remainingPercent: 4 });
+    expect(accountUsage(account, now, "sonnet")).toMatchObject({
+      state: "ok",
+      remainingPercent: 60,
+    });
+  });
+
+  it("is unknown without a current reading", () => {
+    const reset = { resetsAt: "2026-01-01T11:30:00.000Z" };
+    expect(accountUsage({ driver: ProviderDriverKind.make("codex") }, now).state).toBe("unknown");
+    expect(accountUsage(provider(), now).state).toBe("unknown");
+    expect(accountUsage(provider(window("five_hour", 90, reset)), now).state).toBe("unknown");
+    expect(
+      accountUsage(provider(window("five_hour", 10, reset), window("week", 30)), now).state,
+    ).toBe("unknown");
+    expect(
+      accountUsage(provider(window("five_hour", 10, reset), window("week", 85)), now).state,
+    ).toBe("low");
   });
 });

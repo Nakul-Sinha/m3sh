@@ -20945,6 +20945,7 @@
   "d013fecdabd3c75f": "Neue Worktrees standardmäßig vom Remote starten",
   "f679a90b37c71003": "Erstellung",
   "c7dc5fc7033b8b8f": "Branches",
+  "8233604e2b7676ac": "Nutzungsdaten erlauben",
   "91cc78b8513ee55c": [["domains"], " und ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [
@@ -22562,6 +22563,10 @@
   "7ac83c5d3de4625e": [["names"], " und ", ["count"], " weitere"],
   "2b2b26d531b9208f": [["count"], " parallel"],
   "fcec2af28d2309e2": [["count"], " laufen"],
+  "dc2dba10a4ff852d": [["percent"], "% übrig"],
+  "7783246c7e690305": ["wird zurückgesetzt in ", ["time"]],
+  "01fc9f76f59fca54": "Konten",
+  "acf61e222a12bbef": "Alle Threads anzeigen",
   "d705a8ecb8581a52": "Fragt dich",
   "59242bf7656eda70": "Pausiert",
   "8abb35a2b7c99f0a": "Bisherige Schritte",

@@ -20762,6 +20762,7 @@
   "d013fecdabd3c75f": "Starta nya worktrees från fjärrgrenen som standard",
   "f679a90b37c71003": "Skapande",
   "c7dc5fc7033b8b8f": "Grenar",
+  "8233604e2b7676ac": "Tillåt användningsdata",
   "91cc78b8513ee55c": [["domains"], " och ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [
@@ -22336,6 +22337,10 @@
   "7ac83c5d3de4625e": [["names"], " och ", ["count"], " till"],
   "2b2b26d531b9208f": [["count"], " parallellt"],
   "fcec2af28d2309e2": [["count"], " körs"],
+  "dc2dba10a4ff852d": [["percent"], " % kvar"],
+  "7783246c7e690305": ["återställs om ", ["time"]],
+  "01fc9f76f59fca54": "Konton",
+  "acf61e222a12bbef": "Visa alla trådar",
   "d705a8ecb8581a52": "Frågar dig",
   "59242bf7656eda70": "Pausad",
   "8abb35a2b7c99f0a": "Steg hittills",

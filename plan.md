@@ -270,12 +270,12 @@ Exit: app runs, baselines saved, both spikes answered. If 0.6 fails for a provid
 
 Goal: "codex 1: 80%, codex 2: 68%, claude: 99%", always visible.
 
-- [ ] 1.1 Usage calculation and states in `packages/shared`, with unit tests for model-specific, expired and missing windows.
-- [ ] 1.2 `SidebarAccounts` component between the thread list and footer: colour, name, percent, small bar, running count. Collapsible.
-- [ ] 1.3 (P) Hover details: every window, reset time, plan.
-- [ ] 1.4 (P) Clear states for "needs usage access", "signed out" and "unavailable", each with its fix.
-- [ ] 1.5 Click an account to filter the thread list to it, with a visible way to clear the filter.
-- [ ] 1.6 Subscribe narrowly so a usage tick never re-renders the thread list.
+- [x] 1.1 Usage calculation and states in `packages/shared`, with unit tests for model-specific, expired and missing windows.
+- [x] 1.2 `SidebarAccounts` component between the thread list and footer: colour, name, percent, small bar, running count. Collapsible.
+- [x] 1.3 (P) Hover details: every window, reset time, plan.
+- [~] 1.4 (P) Clear states for "needs usage access", "signed out" and "unavailable", each with its fix.
+- [x] 1.5 Click an account to filter the thread list to it, with a visible way to clear the filter.
+- [x] 1.6 Subscribe narrowly so a usage tick never re-renders the thread list.
 
 Files: new `apps/web/src/components/sidebar/SidebarAccounts.tsx`, small edits to `Sidebar.tsx`, `packages/shared`.
 Verify: fake usage at 100, 20, 5, 0 and unknown. React profile shows no thread row renders on a tick.
