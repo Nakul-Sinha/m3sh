@@ -33,11 +33,12 @@ const runningCountsAtom = Atom.make((get) => {
 }).pipe(Atom.withLabel("web-sidebar-account-running"));
 
 function isAccount(provider: ServerProvider) {
+  // A configured account that could not start reports itself disabled, so it is kept visible.
   return (
-    provider.enabled &&
-    provider.installed &&
-    provider.availability !== "unavailable" &&
-    (provider.usageLimits !== undefined || provider.auth.status === "unauthenticated")
+    provider.availability === "unavailable" ||
+    (provider.enabled &&
+      provider.installed &&
+      (provider.usageLimits !== undefined || provider.auth.status === "unauthenticated"))
   );
 }
 
@@ -105,8 +106,10 @@ export const SidebarAccounts = memo(function SidebarAccounts() {
             const { snapshot } = account;
             const usage = accountUsage(snapshot, now);
             const limits = snapshot.usageLimits;
-            const fix =
-              snapshot.auth.status === "unauthenticated"
+            const broken = snapshot.availability === "unavailable";
+            const fix = broken
+              ? { label: gt`Fix`, to: "/settings/providers" as const }
+              : snapshot.auth.status === "unauthenticated"
                 ? { label: gt`Sign in`, to: "/settings/providers" as const }
                 : limits?.needsUsageAccess
                   ? { label: gt`Allow usage`, to: "/usage" as const }
@@ -170,6 +173,9 @@ export const SidebarAccounts = memo(function SidebarAccounts() {
                           </span>
                         );
                       })}
+                      {broken ? (
+                        <span className="max-w-64">{snapshot.unavailableReason}</span>
+                      ) : null}
                       {limits?.unavailable?.message ? (
                         <span>{limits.unavailable.message}</span>
                       ) : null}
