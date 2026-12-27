@@ -12,11 +12,15 @@ import { withMessageSenderNote } from "@t3tools/contracts";
 
 import * as Config from "effect/Config";
 
-export const DEFAULT_HANDOFF_TOKEN_CAP = 16_000;
-const HANDOFF_BYTE_CAP = 64_000;
+const HANDOFF_TOKEN_FLOOR = 16_000;
+const HANDOFF_TOKEN_CEILING = 100_000;
+const HANDOFF_WINDOW_SHARE = 0.25;
+// About four UTF-8 bytes per token, less a 15% margin for denser text.
+const BYTES_PER_TOKEN = 4 / 1.15;
+/** Replaces the window share when set. */
 export const handoffTokenCapConfig = Config.Int("T3CODE_CONTEXT_HANDOFF_TOKEN_CAP").pipe(
-  Config.withDefault(DEFAULT_HANDOFF_TOKEN_CAP),
-  Config.map((value) => Math.max(1_024, Math.min(HANDOFF_BYTE_CAP, value))),
+  Config.map((value) => Math.max(1_024, Math.min(HANDOFF_TOKEN_CEILING, value))),
+  Config.withDefault(undefined),
 );
 
 // Only accepted roots with matching native identity count; row reuse must not revive old usage.
@@ -106,13 +110,14 @@ export function estimateTextTokens(text: string): number {
   return Math.ceil(Buffer.byteLength(text) / 4);
 }
 
-export function handoffByteCap(tokenCap: number): number {
-  return Math.min(HANDOFF_BYTE_CAP, tokenCap * 4);
+/** The most history a handoff may hold before the target model's window is known. */
+export function handoffByteCap(tokenCap: number | undefined): number {
+  return Math.floor((tokenCap ?? HANDOFF_TOKEN_CEILING) * BYTES_PER_TOKEN);
 }
 
-// One UTF-8 byte per remaining token keeps the native context window reservation pessimistic.
+/** History bytes the target session has room for. */
 export function handoffBudget(input: {
-  readonly tokenCap: number;
+  readonly tokenCap?: number | undefined;
   readonly userText: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
   readonly providerThread: OrchestrationV2ProviderThread;
@@ -127,17 +132,22 @@ export function handoffBudget(input: {
   );
   const native = usage?.usedTokens ?? input.nativeContextEstimate;
   const current =
-    Buffer.byteLength(JSON.stringify(input.userText)) + attachmentTokenAllowance(input.attachments);
+    Math.ceil(Buffer.byteLength(JSON.stringify(input.userText)) / BYTES_PER_TOKEN) +
+    attachmentTokenAllowance(input.attachments);
   // A measured native session keeps compacting on its own, so it needs room for one turn, not a
   // quarter of its window. Small windows would otherwise reserve all of themselves for work.
   const workReserve = Math.min(
     Math.max(16_000, usage == null ? Math.ceil(window / 4) : 0),
     Math.ceil(window / 2),
   );
-  return Math.max(
-    0,
-    Math.min(handoffByteCap(input.tokenCap), window - native - current - workReserve),
-  );
+  const target =
+    input.tokenCap ??
+    Math.min(
+      HANDOFF_TOKEN_CEILING,
+      Math.max(HANDOFF_TOKEN_FLOOR, Math.floor(window * HANDOFF_WINDOW_SHARE)),
+    );
+  const tokens = Math.max(0, Math.min(target, window - native - current - workReserve));
+  return Math.floor(tokens * BYTES_PER_TOKEN);
 }
 
 const HANDOFF_COMMAND_OUTPUT_CHARS = 2_000;

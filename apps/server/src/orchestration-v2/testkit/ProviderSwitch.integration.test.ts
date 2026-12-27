@@ -1115,7 +1115,7 @@ describe("orchestration v2 provider switching", () => {
               : scenario === "large-current-input" || priorImages || exhaustedTarget
                 ? {
                     getModelContextWindow: () =>
-                      scenario.includes("target-tight") ? 18_241 : 32_000,
+                      scenario.includes("target-tight") ? 16_920 : 32_000,
                   }
                 : {}),
           ...(scenario.endsWith("-native") || scenario === "large-current-input"
@@ -1708,7 +1708,7 @@ describe("orchestration v2 provider switching", () => {
             });
           }
           const retryText =
-            failure === "large-missed-request" ? "y".repeat(10_000) : "Retry target request";
+            failure === "large-missed-request" ? "y".repeat(50_000) : "Retry target request";
           yield* dispatch(3, retryText, CLAUDE_MODEL_SELECTION);
           yield* wait(3, "completed");
           const retried = yield* orchestrator.getThreadProjection(threadId);

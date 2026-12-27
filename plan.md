@@ -298,10 +298,10 @@ Verify: all five show a live percentage. A new thread on each uses its own defau
 
 Goal: enough history to continue properly, sized to the model.
 
-- [ ] 3.1 Token-based budget from section 5.4, with updated tests in `ContextHandoffBudget.test.ts`.
+- [x] 3.1 Token-based budget from section 5.4, with updated tests in `ContextHandoffBudget.test.ts`.
 - [ ] 3.2 Context window lookup in the Codex adapter.
 - [ ] 3.3 Check Codex and Claude both accept a 100k-token transfer without truncating or rejecting it.
-- [ ] 3.4 Correct `docs/user/portable-handoffs.md`.
+- [x] 3.4 Correct `docs/user/portable-handoffs.md`.
 - [ ] 3.5 Build the hand over eval in `evals/`: same long task, switched midway, at 16k, 50k and 100k. Score: finished correctly, drift from the goal, repeated work, tokens used.
 
 Exit: the eval picks the final percentage and ceiling. It costs quota or API money, so get the user's approval before running it.
@@ -464,4 +464,5 @@ No continuously running animations.
 Newest first. One entry per session: date, account, steps, result, next action.
 
 - 2026-12-27 (Claude): CI runs on the fork (PR 2). Workflow doc and fake usage override done. On Windows 5 tests in `ProviderRegistry.test.ts` fail with or without local changes and pass in CI. Next: steps 0.3 and 0.4.
+- 2026-12-27 (Claude): Sidebar accounts (PR 3, CI green) and the history budget done. On Windows 7 tests in `ProviderTurnStartService.test.ts` also fail without local changes. PR 2 waits only on a macOS runner for the mobile job. Next: 3.2, then phase 2. Steps 0.3 (desktop), 0.4, 0.6, 0.7 still open.
 - 2026-12-27: Plan written. Next: step 0.1.
