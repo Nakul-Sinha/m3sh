@@ -57,6 +57,7 @@ import {
 import type * as TaskFolders from "../workspace/TaskFolders.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProviderUsageAnalytics from "../telemetry/ProviderUsageAnalytics.ts";
+import * as ContextSpace from "../contextSpace/ContextSpace.ts";
 import * as ContextHandoffService from "./ContextHandoffService.ts";
 import { canForkBusySourceNatively, isActiveRun } from "./CommandPolicy.ts";
 import { contextBoundaryOrdinal, isScheduledFreshRun } from "./contextBoundary.ts";
@@ -403,6 +404,7 @@ export const layer: Layer.Layer<
   never,
   | EventSink.EventSinkV2
   | ContextHandoffService.ContextHandoffServiceV2
+  | ContextSpace.ContextSpace
   | IdAllocator.IdAllocatorV2
   | FileSystem.FileSystem
   | Path.Path
@@ -423,6 +425,7 @@ export const layer: Layer.Layer<
   ProviderTurnStartServiceV2,
   Effect.gen(function* () {
     const eventSink = yield* EventSink.EventSinkV2;
+    const contextSpace = yield* ContextSpace.ContextSpace;
     const turnAnalytics = yield* ProviderUsageAnalytics.ProviderTurnAnalytics;
     const contextHandoffService = yield* ContextHandoffService.ContextHandoffServiceV2;
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
@@ -2712,7 +2715,25 @@ export const layer: Layer.Layer<
             ),
             ...(sideChatContext === "" || sideChatHandoff === undefined ? [] : [sideChatHandoff]),
           ];
-          const context = [delivery.context, sideChatContext, restartNote]
+          // Shared notes ride along with prompts; a failure to read them never blocks a turn.
+          const briefing =
+            compact || slashCommand || turnInput.resume
+              ? undefined
+              : yield* contextSpace
+                  .briefing({
+                    projectId: projection.thread.projectId,
+                    threadId: projection.thread.id,
+                    providerThreadId: targetThread.id,
+                    nativeThreadId: targetThread.nativeThreadRef?.nativeId ?? null,
+                  })
+                  .pipe(
+                    Effect.catchCause(() =>
+                      Effect.logWarning("Failed to read the context space", { runId: run.id }).pipe(
+                        Effect.as(undefined),
+                      ),
+                    ),
+                  );
+          const context = [briefing?.text ?? "", delivery.context, sideChatContext, restartNote]
             .filter((part) => part !== "")
             .join("\n\n");
           const { restartContinuationOfRunId: _resumedRunId, ...promptedInput } = turnInput;
@@ -2772,6 +2793,15 @@ export const layer: Layer.Layer<
           yield* inlineDeliveryLock.withPermits(1)(
             Effect.gen(function* () {
               if (promptDroppedOnTerminal) return;
+              if (briefing !== undefined) {
+                yield* briefing.delivered.pipe(
+                  Effect.catchCause(() =>
+                    Effect.logWarning("Failed to record the context space delivery", {
+                      runId: run.id,
+                    }),
+                  ),
+                );
+              }
               // After provider acceptance, failed delivery bookkeeping must not stop live ingestion.
               const nativeThreadId = targetThread.nativeThreadRef?.nativeId;
               yield* Effect.forEach(
