@@ -8,7 +8,7 @@ The fork rules, project rules and working guidelines below come first. The T3 Co
 
 ### Identity
 
-- Every commit, tag, push and pull request is made as `Nakul-Sinha <180599527+Nakul-Sinha@users.noreply.github.com>`. The repo-local git config holds this identity; never override it with `-c`, `GIT_AUTHOR_*` or `GIT_COMMITTER_*`.
+- Every commit, tag, push and pull request is made as `Nakul-Sinha <nakul.new4socials@gmail.com>`. The repo-local git config holds this identity; never override it with `-c`, `GIT_AUTHOR_*` or `GIT_COMMITTER_*`.
 - After committing, `git log -1 --format='%an <%ae>'` must print exactly that identity.
 - Pushes and `gh` commands go through the GitHub account `Nakul-Sinha` (`gh auth status`). Never authenticate as or push from another account.
 - `.vite-hooks/pre-push` rejects any new commit whose author or committer is not that identity.
@@ -36,7 +36,7 @@ Fresh clone setup (PowerShell, from the repo root):
 ```powershell
 git config core.longpaths true
 git config user.name "Nakul-Sinha"
-git config user.email "180599527+Nakul-Sinha@users.noreply.github.com"
+git config user.email "nakul.new4socials@gmail.com"
 git remote add upstream https://github.com/pingdotgg/t3code.git
 git remote set-url --push upstream DISABLED
 gh repo set-default Nakul-Sinha/m3sh
@@ -50,7 +50,7 @@ vp i
 
 ## Project rules
 
-- Follow the agent workflow for milestone order, file ownership, verification and handoff.
+- Follow the [agent workflow](docs/operations/06_agent-workflow.md) for milestone order, file ownership, verification and handoff.
 - Never use em dashes or emojis in repository files, commits, pull requests, or other project writing.
 - Do not add coauthor trailers, tool attribution, generated-by notes, or statements about which assistant helped build the project.
 - Keep commit subjects concise and technical, using three or four words. Describe the actual change in a natural tone; avoid vague or overly casual wording.

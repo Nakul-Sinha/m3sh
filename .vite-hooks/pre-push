@@ -6,7 +6,7 @@ case "$2" in
     ;;
 esac
 
-expected="Nakul-Sinha <180599527+Nakul-Sinha@users.noreply.github.com>"
+expected="Nakul-Sinha <nakul.new4socials@gmail.com>"
 zero=0000000000000000000000000000000000000000
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue

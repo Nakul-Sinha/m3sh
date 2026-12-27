@@ -245,7 +245,11 @@ export const ignoredCheckInputs = Effect.fn("checkChanged.ignoredCheckInputs")(f
   // listing it again would walk its node_modules.
   const directories = entries.filter(
     (entry, index) =>
-      entry.endsWith("/") && !inNodeModules.test(entry) && !entries[index + 1]?.startsWith(entry),
+      entry.endsWith("/") &&
+      // The checkout-local toolchain holds too many files to list and no check inputs.
+      entry !== ".tools/" &&
+      !inNodeModules.test(entry) &&
+      !entries[index + 1]?.startsWith(entry),
   );
   const files = entries.filter((entry) => !entry.endsWith("/"));
   // Calls fit Windows' 32,767-character command line: 16 covers `:(literal)`, quotes, a space.
