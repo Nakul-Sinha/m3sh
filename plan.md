@@ -284,9 +284,9 @@ Verify: fake usage at 100, 20, 5, 0 and unknown. React profile shows no thread r
 
 Goal: five accounts connected, each with its own model and effort.
 
-- [ ] 2.1 Add `defaultModelSelection` and `handover.allowAsTarget` to the instance config.
-- [ ] 2.2 Resolution order for a new thread: explicit pick, account default, project default, global default.
-- [ ] 2.3 Settings UI for both on each provider card.
+- [x] 2.1 Per-account default model in server settings (`accountDefaultModelSelections`). `allowAsTarget` moves to step 5.1, where hand over first reads it.
+- [x] 2.2 A project or global default wins for new threads. The account default applies when an account is chosen without a model (automatic pick now, hand over and team tasks later).
+- [x] 2.3 Default model and effort control on each provider card.
 - [ ] 2.4 (P) Usage access requested as a step when adding an account.
 - [ ] 2.5 (P) Home folder choice when adding an account, suggesting G:.
 - [ ] 2.6 With the user present: sign in 4 Codex accounts and 1 Claude account. Agents never handle credentials.
@@ -465,4 +465,5 @@ Newest first. One entry per session: date, account, steps, result, next action.
 
 - 2026-12-27 (Claude): CI runs on the fork (PR 2). Workflow doc and fake usage override done. On Windows 5 tests in `ProviderRegistry.test.ts` fail with or without local changes and pass in CI. Next: steps 0.3 and 0.4.
 - 2026-12-27 (Claude): Sidebar accounts (PR 3, CI green) and the history budget done. On Windows 7 tests in `ProviderTurnStartService.test.ts` also fail without local changes. PR 2 waits only on a macOS runner for the mobile job. 3.2 done too; 3.3 and 3.5 spend quota and wait for approval. Next: phase 2. Steps 0.3 (desktop), 0.4, 0.6, 0.7 still open.
+- 2026-12-27 (Claude): PRs 2, 3 and 4 merged. Account default models added. Spike 0.7 partly answered: a Codex shadow home on G: needs Windows Developer Mode, because it links files and folders back to C:. Accounts Codex 2 to 4 are configured in the dev app and wait for that and for sign in. Next: phase 4, context space.
 - 2026-12-27: Plan written. Next: step 0.1.

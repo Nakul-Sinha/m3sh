@@ -291,6 +291,10 @@ export function resolveProjectDefaultProviderModelSelection(
       entries.filter((candidate) => candidate.driverKind === entries[0]?.driverKind),
       undefined,
     ) ?? resolveSelectableProviderInstanceEntry(entries, undefined);
-  const model = entry ? getDefaultProviderInstanceModel(providers, entry.instanceId) : undefined;
-  return entry && model ? { instanceId: entry.instanceId, model } : null;
+  if (!entry) return null;
+  const saved = settings.accountDefaultModelSelections[entry.instanceId];
+  // A saved model the account no longer offers would fail the first turn.
+  if (saved && entry.models.some((model) => model.slug === saved.model)) return saved;
+  const model = getDefaultProviderInstanceModel(providers, entry.instanceId);
+  return model ? { instanceId: entry.instanceId, model } : null;
 }
