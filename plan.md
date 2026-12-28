@@ -324,13 +324,13 @@ Verify: a decision made on Claude in one worktree is used by Codex in another wi
 
 Goal: move a running or idle task to any account in a few clicks.
 
-- [ ] 5.1 Contracts, migration, store and state machine, with tests for every transition and for restart in each state.
+- [ ] 5.1 Contracts, migration, store and state machine, with tests for every transition and for restart in each state. The manual hand over is one server call and needs none of this; build it with the agent brief and phase 6.
 - [ ] 5.2 `t3_handover_brief` tool and its prompt.
-- [ ] 5.3 Server-built brief from stored data.
-- [ ] 5.4 Switch step, including queued messages, armed auto-resume and native Codex resume.
-- [ ] 5.5 (P) Composer button and account list.
-- [ ] 5.6 (P) Preview and edit dialog, with "send directly".
-- [ ] 5.7 Command palette entry, thread menu entry and an MCP tool, so an agent can hand over when told.
+- [x] 5.3 Server-built brief from stored data.
+- [~] 5.4 Switch step: stop or wait, then send on the new account. Armed auto-resume and messages already queued are not handled yet. Live checks: issue 11.
+- [~] 5.5 (P) Composer button and account list. Accounts that cannot take over are hidden, not shown with the reason.
+- [x] 5.6 (P) Preview and edit dialog, with "send directly".
+- [~] 5.7 Command palette entry done. Thread menu entry and MCP tool still to do.
 - [ ] 5.8 Timeline row showing from, to and the brief.
 
 Verify with real accounts: Claude to Codex, Codex to Claude, Codex to Codex, while idle and while running, and with the app killed during each state.
@@ -467,5 +467,6 @@ Newest first. One entry per session: date, account, steps, result, next action.
 - 2026-12-27 (Claude): Sidebar accounts (PR 3, CI green) and the history budget done. On Windows 7 tests in `ProviderTurnStartService.test.ts` also fail without local changes. PR 2 waits only on a macOS runner for the mobile job. 3.2 done too; 3.3 and 3.5 spend quota and wait for approval. Next: phase 2. Steps 0.3 (desktop), 0.4, 0.6, 0.7 still open.
 - 2026-12-28 (Claude): Agents can read and write the context space and are briefed automatically. Not yet seen with a real model: that and the eval cases (4.7) spend quota. Next: 4.5 and 4.6, the Context tab.
 - 2026-12-28 (Claude): Context tab built and tried in a headless browser. Phase 4 is done apart from 4.7. Next: phase 5, the Hand over button.
+- 2026-12-28 (Claude): Manual Hand over built and tried against the Replay provider, including stopping a running turn. Steps that need the user or spend quota are GitHub issues 8 to 11. Next: the rest of phase 5, then 2.4, 2.5 and phase 6 with fake usage.
 - 2026-12-27 (Claude): PRs 2, 3 and 4 merged. Account default models added. Spike 0.7 partly answered: a Codex shadow home on G: needs Windows Developer Mode, because it links files and folders back to C:. Accounts Codex 2 to 4 are configured in the dev app and wait for that and for sign in. Next: phase 4, context space.
 - 2026-12-27: Plan written. Next: step 0.1.

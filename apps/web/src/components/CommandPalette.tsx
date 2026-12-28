@@ -1,3 +1,5 @@
+import { handoverDialogThreadAtom } from "../state/handoverDialog";
+import { appAtomRegistry } from "../rpc/atomRegistry";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
@@ -63,6 +65,7 @@ import {
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
+  ArrowRightLeftIcon,
   ArrowLeftIcon,
   BookOpenIcon,
   BotIcon,
@@ -1742,6 +1745,16 @@ function OpenCommandPaletteDialog(props: {
       icon: <BotIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         useRightPanelStore.getState().open(threadRef, "subagents");
+      },
+    });
+    actionItems.push({
+      kind: "action",
+      value: "action:hand-over-thread",
+      searchTerms: ["hand over", "handoff", "switch", "account", "transfer"],
+      title: gt`Hand over to another account`,
+      icon: <ArrowRightLeftIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        appAtomRegistry.set(handoverDialogThreadAtom, scopedThreadKey(threadRef));
       },
     });
     actionItems.push({

@@ -164,6 +164,7 @@ import * as ThreadMessageIntake from "./orchestration-v2/ThreadMessageIntake.ts"
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
 import * as ContextSpace from "./contextSpace/ContextSpace.ts";
+import * as AccountHandover from "./handover/AccountHandover.ts";
 import * as Workflows from "./workflows/Workflows.ts";
 import * as WorkflowRuntime from "./workflows/WorkflowRuntime.ts";
 import * as SecretRequests from "./secrets/SecretRequests.ts";
@@ -2070,6 +2071,7 @@ export const layerWsRpc = (
       const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
       const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
       const contextSpace = yield* ContextSpace.ContextSpace;
+      const handover = yield* AccountHandover.AccountHandover;
       const workflows = yield* Workflows.Workflows;
       const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
       // The service's messages are built from its own attributes, so they are safe to send.
@@ -3197,6 +3199,8 @@ export const layerWsRpc = (
         [WS_METHODS.workflowsSaveDefinition]: (input) =>
           workflowDefinitions.save(input.name, input.source),
         [WS_METHODS.workflowsDeleteDefinition]: (input) => workflowDefinitions.remove(input.name),
+        [WS_METHODS.handoverBrief]: ({ threadId }) => handover.brief(threadId),
+        [WS_METHODS.handoverSend]: (input) => handover.send(input),
         [WS_METHODS.contextSpaceSubscribe]: ({ projectId }) =>
           contextSpace.watch(projectId).pipe(Stream.map((entries) => ({ entries }))),
         [WS_METHODS.contextSpaceWrite]: (input) => contextSpace.write(input, { type: "user" }),
