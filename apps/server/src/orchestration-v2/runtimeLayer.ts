@@ -1,6 +1,7 @@
 import * as WorktreeBranchSync from "./WorktreeBranchSync.ts";
 import * as ContextSpace from "../contextSpace/ContextSpace.ts";
 import * as AccountHandover from "../handover/AccountHandover.ts";
+import * as AutoHandoverWorker from "../handover/AutoHandoverWorker.ts";
 import * as GuestShareService from "../guest/GuestShareService.ts";
 import * as UsageLimitRecoveryWorker from "./UsageLimitRecoveryWorker.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
@@ -471,6 +472,16 @@ export const layerProduction = Layer.mergeAll(
   ContextSpace.layer,
   GuestShareService.layer.pipe(
     Layer.provide(Layer.merge(layerOrchestratorProvided, layerCommandOutputHubProvided)),
+  ),
+  AutoHandoverWorker.layer.pipe(
+    Layer.provide(
+      Layer.mergeAll(
+        layerThreadManagementProvided,
+        AccountHandover.layer.pipe(
+          Layer.provide(Layer.merge(layerThreadManagementProvided, ContextSpace.layer)),
+        ),
+      ),
+    ),
   ),
   UsageLimitRecoveryWorker.layer.pipe(
     Layer.provide(
