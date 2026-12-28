@@ -2189,6 +2189,17 @@ export function createServerEnvironmentAtoms<R, E>(
         return Atom.make((get) => snapshot(get)?.definition?.revision);
       },
     }),
+    handoverBrief: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:handover:brief",
+      tag: WS_METHODS.handoverBrief,
+      // The thread moves on between openings, so a brief is never reused.
+      staleTimeMs: 0,
+      idleTtlMs: 0,
+    }),
+    sendHandover: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:handover:send",
+      tag: WS_METHODS.handoverSend,
+    }),
     contextSpaceLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:context-space:live",
       tag: WS_METHODS.contextSpaceSubscribe,

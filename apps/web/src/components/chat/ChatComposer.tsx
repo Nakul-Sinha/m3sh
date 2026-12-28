@@ -1,3 +1,4 @@
+import { HandoverControl } from "./HandoverControl";
 import { copySnapshot } from "./copySnapshot";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
@@ -4796,6 +4797,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     )}
                   >
                     {composerControls}
+                    {routeKind === "server" && activeThreadId && canOperateThread ? (
+                      <HandoverControl threadRef={scopeThreadRef(environmentId, activeThreadId)} />
+                    ) : null}
                   </div>
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.

@@ -127,6 +127,8 @@ const RPC_AGGREGATES = {
   [WS_METHODS.workflowsGetDefinition]: "workflows",
   [WS_METHODS.workflowsSaveDefinition]: "workflows",
   [WS_METHODS.workflowsDeleteDefinition]: "workflows",
+  [WS_METHODS.handoverBrief]: "handover",
+  [WS_METHODS.handoverSend]: "handover",
   [WS_METHODS.contextSpaceSubscribe]: "contextSpace",
   [WS_METHODS.contextSpaceWrite]: "contextSpace",
   [WS_METHODS.scheduledTasksSubscribe]: "scheduledTasks",

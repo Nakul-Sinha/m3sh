@@ -12,6 +12,7 @@ import {
   ContextSpaceSubscribeInput,
   ContextSpaceWriteInput,
 } from "./contextSpace.ts";
+import { HandoverBrief, HandoverBriefInput, HandoverError, HandoverSendInput } from "./handover.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMcpServers,
@@ -698,6 +699,9 @@ export const WS_METHODS = {
   workflowsGetDefinition: "workflows.getDefinition",
   workflowsSaveDefinition: "workflows.saveDefinition",
   workflowsDeleteDefinition: "workflows.deleteDefinition",
+
+  handoverBrief: "handover.brief",
+  handoverSend: "handover.send",
 
   contextSpaceSubscribe: "contextSpace.subscribe",
   contextSpaceWrite: "contextSpace.write",
@@ -2612,6 +2616,17 @@ const WsWorkflowsDeleteDefinitionRpc = Rpc.make(WS_METHODS.workflowsDeleteDefini
   error: EnvironmentAuthorizationError,
 });
 
+const WsHandoverBriefRpc = Rpc.make(WS_METHODS.handoverBrief, {
+  payload: HandoverBriefInput,
+  success: HandoverBrief,
+  error: Schema.Union([HandoverError, EnvironmentAuthorizationError]),
+});
+
+const WsHandoverSendRpc = Rpc.make(WS_METHODS.handoverSend, {
+  payload: HandoverSendInput,
+  error: Schema.Union([HandoverError, EnvironmentAuthorizationError]),
+});
+
 const WsContextSpaceSubscribeRpc = Rpc.make(WS_METHODS.contextSpaceSubscribe, {
   payload: ContextSpaceSubscribeInput,
   success: ContextSpaceSnapshot,
@@ -2817,6 +2832,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsGetDefinitionRpc,
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
+  WsHandoverBriefRpc,
+  WsHandoverSendRpc,
   WsContextSpaceSubscribeRpc,
   WsContextSpaceWriteRpc,
   WsScheduledTasksSubscribeRpc,
