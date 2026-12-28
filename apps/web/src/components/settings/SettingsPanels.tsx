@@ -568,6 +568,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.sidebarAutoSettleOnMerge !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge
       ? [gt`Auto-settle merged threads`]
       : []),
+    ...(settings.autoHandover !== DEFAULT_UNIFIED_SETTINGS.autoHandover
+      ? [gt`Hand over at 5% left`]
+      : []),
     ...(settings.autoResumeLimitedThreads !== DEFAULT_UNIFIED_SETTINGS.autoResumeLimitedThreads
       ? [gt`Resume after usage limits`]
       : []),
@@ -759,6 +762,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       sidebarAutoSettleAfterDays: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays,
       sidebarAutoSettleKeepPullRequests: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleKeepPullRequests,
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
+      autoHandover: DEFAULT_UNIFIED_SETTINGS.autoHandover,
       autoResumeLimitedThreads: DEFAULT_UNIFIED_SETTINGS.autoResumeLimitedThreads,
       snoozeLimitedThreads: DEFAULT_UNIFIED_SETTINGS.snoozeLimitedThreads,
       snoozePresets: DEFAULT_UNIFIED_SETTINGS.snoozePresets,
@@ -2080,6 +2084,20 @@ export function ThreadsSettingsPanel() {
       ) : null}
 
       <SettingsSection id="usage-limits" title={gt`Usage limits`}>
+        <SettingsRow
+          serverScoped
+          {...setting("auto-handover")}
+          description={gt`When a running thread's account is nearly out, stop it and continue on the account with the most left. Spends that account's usage without asking.`}
+          settingKeys={["autoHandover"]}
+          control={
+            <ScopedSwitch
+              settingKeys={["autoHandover"]}
+              checked={settings.autoHandover}
+              onCheckedChange={(checked) => updateSettings({ autoHandover: Boolean(checked) })}
+              aria-label={gt`Hand over at 5% left`}
+            />
+          }
+        />
         <SettingsRow
           serverScoped
           {...setting("auto-resume-limited-threads")}

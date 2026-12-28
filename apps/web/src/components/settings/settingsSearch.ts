@@ -535,6 +535,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("usage quota rate limit reset wake recover continue")],
   },
   {
+    id: "auto-handover",
+    title: msg("Hand over at 5% left"),
+    to: "/settings/threads",
+    searchTerms: [msg("usage quota limit account switch automatic handoff")],
+  },
+  {
     id: "auto-resume-limited-threads",
     title: msg("Resume after usage limits"),
     to: "/settings/threads",
