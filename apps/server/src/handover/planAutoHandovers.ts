@@ -6,6 +6,8 @@ import type {
 } from "@t3tools/contracts";
 import { accountUsage } from "@t3tools/shared/usageLimits";
 
+import { handoverTargets } from "./handoverTargets.ts";
+
 /** An account with less than this left is not worth moving to. */
 const MIN_TARGET_PERCENT = 20;
 const HOUR_MS = 60 * 60 * 1_000;
@@ -17,31 +19,6 @@ const SETTLE_MS = 10 * 60 * 1_000;
 export interface AutoHandover {
   readonly thread: OrchestrationV2ThreadShell;
   readonly modelSelection: ModelSelection;
-}
-
-function bestTarget(
-  providers: ReadonlyArray<ServerProvider>,
-  currentInstanceId: string,
-  defaults: Readonly<Record<string, ModelSelection>>,
-  now: number,
-): ModelSelection | null {
-  const ranked = providers.flatMap((provider) => {
-    if (provider.instanceId === currentInstanceId) return [];
-    if (!provider.enabled || !provider.installed || provider.availability === "unavailable") {
-      return [];
-    }
-    if (provider.auth.status === "unauthenticated") return [];
-    const usage = accountUsage(provider, now);
-    // Unknown usage is never picked: the move could land on an empty account.
-    if (usage.state === "unknown" || usage.remainingPercent < MIN_TARGET_PERCENT) return [];
-    const saved = defaults[provider.instanceId];
-    const fallback = provider.models.find((model) => model.isDefault) ?? provider.models[0];
-    const selection = provider.models.some((model) => model.slug === saved?.model)
-      ? saved
-      : fallback && { instanceId: provider.instanceId, model: fallback.slug };
-    return selection ? [{ selection, percent: usage.remainingPercent }] : [];
-  });
-  return ranked.toSorted((a, b) => b.percent - a.percent)[0]?.selection ?? null;
 }
 
 export function planAutoHandovers(input: {
@@ -72,7 +49,10 @@ export function planAutoHandovers(input: {
     const recent = (moved.get(thread.id) ?? []).filter((at) => now - at < HOUR_MS);
     const last = recent.at(-1);
     if (recent.length >= MAX_PER_HOUR || (last !== undefined && now - last < SETTLE_MS)) return [];
-    const modelSelection = bestTarget(providers, instanceId, defaults, now);
-    return modelSelection ? [{ thread, modelSelection }] : [];
+    // Unknown usage is never picked: the move could land on an empty account.
+    const target = handoverTargets(providers, instanceId, defaults, now).find(
+      (candidate) => (candidate.percentLeft ?? 0) >= MIN_TARGET_PERCENT,
+    );
+    return target ? [{ thread, modelSelection: target.modelSelection }] : [];
   });
 }

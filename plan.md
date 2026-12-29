@@ -325,12 +325,12 @@ Verify: a decision made on Claude in one worktree is used by Codex in another wi
 Goal: move a running or idle task to any account in a few clicks.
 
 - [ ] 5.1 Contracts, migration, store and state machine, with tests for every transition and for restart in each state. The manual hand over is one server call and needs none of this; build it with the agent brief and phase 6.
-- [ ] 5.2 `t3_handover_brief` tool and its prompt.
+- [x] 5.2 `t3_handover` tool: the working agent writes the brief and picks the account when the user asks. Not yet tried with a real model (issue 11).
 - [x] 5.3 Server-built brief from stored data.
 - [~] 5.4 Switch step: stop or wait, then send on the new account. Armed auto-resume and messages already queued are not handled yet. Live checks: issue 11.
 - [~] 5.5 (P) Composer button and account list. Accounts that cannot take over are hidden, not shown with the reason.
 - [x] 5.6 (P) Preview and edit dialog, with "send directly".
-- [~] 5.7 Command palette entry done. Thread menu entry and MCP tool still to do.
+- [~] 5.7 Command palette entry and agent tool done. Thread menu entry still to do.
 - [ ] 5.8 Timeline row showing from, to and the brief.
 
 Verify with real accounts: Claude to Codex, Codex to Claude, Codex to Codex, while idle and while running, and with the app killed during each state.
@@ -470,5 +470,6 @@ Newest first. One entry per session: date, account, steps, result, next action.
 - 2026-12-28 (Claude): Manual Hand over built and tried against the Replay provider, including stopping a running turn. Steps that need the user or spend quota are GitHub issues 8 to 11. Next: the rest of phase 5, then 2.4, 2.5 and phase 6 with fake usage.
 - 2026-12-28 (Claude): Automatic hand over at 5% built behind a setting that is off by default. Unit tested only. Next: the 20% and 10% notices (6.2).
 - 2026-12-29 (Claude): Usage warnings done, checked in a browser with fake usage. Next: finish hand over (queued messages, thread menu, agent tool).
+- 2026-12-29 (Claude): Agents can hand over when told. Left in phase 5: messages already queued, thread menu entry, timeline row. Next: account setup steps (2.4, 2.5), then team mode.
 - 2026-12-27 (Claude): PRs 2, 3 and 4 merged. Account default models added. Spike 0.7 partly answered: a Codex shadow home on G: needs Windows Developer Mode, because it links files and folders back to C:. Accounts Codex 2 to 4 are configured in the dev app and wait for that and for sign in. Next: phase 4, context space.
 - 2026-12-27: Plan written. Next: step 0.1.

@@ -22,7 +22,11 @@ export class AccountHandover extends Context.Service<
   AccountHandover,
   {
     readonly brief: (threadId: ThreadId) => Effect.Effect<HandoverBrief, HandoverError>;
-    readonly send: (input: HandoverSendInput) => Effect.Effect<void, HandoverError>;
+    readonly send: (
+      input: HandoverSendInput,
+      /** Who asked; the user unless said otherwise. */
+      provenance?: ThreadManagementService.ThreadManagementProvenance,
+    ) => Effect.Effect<void, HandoverError>;
   }
 >()("t3/handover/AccountHandover") {}
 
@@ -46,54 +50,54 @@ const make = Effect.gen(function* () {
     },
   );
 
-  const send: AccountHandover["Service"]["send"] = Effect.fn("AccountHandover.send")(
-    function* (input) {
-      const projection = yield* read(input.threadId);
-      const { projectId, title } = projection.thread;
-      const id = yield* random.uuidV4().pipe(Effect.mapError(fail("send_failed")));
-      if (input.stopCurrent && isRunning(projection)) {
-        yield* threads
-          .interruptThread({
-            projectId,
-            threadId: input.threadId,
-            commandId: CommandId.make(`handover-stop-${id}`),
-            reason: "Handed over to another account",
-          })
-          .pipe(Effect.mapError(fail("stop_failed")));
-      }
+  const send: AccountHandover["Service"]["send"] = Effect.fn("AccountHandover.send")(function* (
+    input,
+    provenance = { createdBy: "user", creationSource: "web" },
+  ) {
+    const projection = yield* read(input.threadId);
+    const { projectId, title } = projection.thread;
+    const id = yield* random.uuidV4().pipe(Effect.mapError(fail("send_failed")));
+    if (input.stopCurrent && isRunning(projection)) {
       yield* threads
-        .sendToThread({
+        .interruptThread({
           projectId,
           threadId: input.threadId,
-          commandId: CommandId.make(`handover-send-${id}`),
-          messageId: MessageId.make(`handover-${id}`),
-          text: input.brief,
-          attachments: [],
-          modelSelection: input.modelSelection,
-          // Never steers: the old account must not receive the brief.
-          mode: "queue",
-          createdBy: "user",
-          creationSource: "web",
+          commandId: CommandId.make(`handover-stop-${id}`),
+          reason: "Handed over to another account",
         })
-        .pipe(Effect.mapError(fail("send_failed")));
-      // A record for the project's other agents; the hand over itself has already happened.
-      yield* space
-        .create({
-          projectId,
-          kind: "brief",
-          title: `Hand over: ${title}`.slice(0, 200),
-          body: Buffer.from(input.brief)
-            .subarray(0, CONTEXT_SPACE_BODY_MAX_BYTES - 4)
-            .toString(),
-          author: { type: "user" },
-        })
-        .pipe(
-          Effect.catchCause(() =>
-            Effect.logWarning("Failed to save the hand over brief", { threadId: input.threadId }),
-          ),
-        );
-    },
-  );
+        .pipe(Effect.mapError(fail("stop_failed")));
+    }
+    yield* threads
+      .sendToThread({
+        projectId,
+        threadId: input.threadId,
+        commandId: CommandId.make(`handover-send-${id}`),
+        messageId: MessageId.make(`handover-${id}`),
+        text: input.brief,
+        attachments: [],
+        modelSelection: input.modelSelection,
+        // Never steers: the old account must not receive the brief.
+        mode: "queue",
+        ...provenance,
+      })
+      .pipe(Effect.mapError(fail("send_failed")));
+    // A record for the project's other agents; the hand over itself has already happened.
+    yield* space
+      .create({
+        projectId,
+        kind: "brief",
+        title: `Hand over: ${title}`.slice(0, 200),
+        body: Buffer.from(input.brief)
+          .subarray(0, CONTEXT_SPACE_BODY_MAX_BYTES - 4)
+          .toString(),
+        author: { type: "user" },
+      })
+      .pipe(
+        Effect.catchCause(() =>
+          Effect.logWarning("Failed to save the hand over brief", { threadId: input.threadId }),
+        ),
+      );
+  });
 
   return AccountHandover.of({ brief, send });
 });
