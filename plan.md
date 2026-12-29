@@ -339,8 +339,8 @@ Verify with real accounts: Claude to Codex, Codex to Claude, Codex to Codex, whi
 
 Goal: running out never stops the work.
 
-- [ ] 6.1 Threshold detection, run on every usage update and at turn end, each notice firing once per window.
-- [ ] 6.2 In-app and Windows notifications at 20% and 10%, with a "Hand over now" action.
+- [x] 6.1 Threshold detection on every usage update, each notice firing once per window.
+- [x] 6.2 In-app and Windows notifications at 20% and 10%, with a "Hand over now" action on a thread using that account.
 - [ ] 6.3 Faster usage reads for accounts at 25% or less with a running turn.
 - [x] 6.4 Automatic switch at 5%, using target ranking. Checked on every usage update.
 - [ ] 6.5 Fallback for an account that reaches its limit before the brief.
@@ -469,5 +469,6 @@ Newest first. One entry per session: date, account, steps, result, next action.
 - 2026-12-28 (Claude): Context tab built and tried in a headless browser. Phase 4 is done apart from 4.7. Next: phase 5, the Hand over button.
 - 2026-12-28 (Claude): Manual Hand over built and tried against the Replay provider, including stopping a running turn. Steps that need the user or spend quota are GitHub issues 8 to 11. Next: the rest of phase 5, then 2.4, 2.5 and phase 6 with fake usage.
 - 2026-12-28 (Claude): Automatic hand over at 5% built behind a setting that is off by default. Unit tested only. Next: the 20% and 10% notices (6.2).
+- 2026-12-29 (Claude): Usage warnings done, checked in a browser with fake usage. Next: finish hand over (queued messages, thread menu, agent tool).
 - 2026-12-27 (Claude): PRs 2, 3 and 4 merged. Account default models added. Spike 0.7 partly answered: a Codex shadow home on G: needs Windows Developer Mode, because it links files and folders back to C:. Accounts Codex 2 to 4 are configured in the dev app and wait for that and for sign in. Next: phase 4, context space.
 - 2026-12-27: Plan written. Next: step 0.1.

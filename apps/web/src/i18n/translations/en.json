@@ -8502,6 +8502,9 @@
   ],
   "536d19946cd9f550": "The current titles already fit these threads.",
   "086b6cef06dbbd41": "Those titles already fit their threads.",
+  "0a4e584d79aabd00": "Usage running low",
+  "356411372eba397c": "Hand over now",
+  "c09cc27247f0be98": [["account"], " has ", ["percent"], "% left."],
   "5bbacca51fb6de81": ["Could not prepare the SSH environment: ", ["message"]],
   "7961921fa0027283": "The SSH environment did not issue a pairing credential.",
   "5f186df546f1f73c": [
