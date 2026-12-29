@@ -8699,6 +8699,9 @@
   ],
   "536d19946cd9f550": "Les titres actuels conviennent déjà à ces fils.",
   "086b6cef06dbbd41": "Ces titres conviennent déjà à leurs fils.",
+  "0a4e584d79aabd00": "Quota bientôt épuisé",
+  "356411372eba397c": "Passer la main",
+  "c09cc27247f0be98": ["Il reste ", ["percent"], " % à ", ["account"], "."],
   "5bbacca51fb6de81": ["Impossible de préparer l’environnement SSH : ", ["message"]],
   "7961921fa0027283": "L’environnement SSH n’a pas émis d’identifiant d’appairage.",
   "5f186df546f1f73c": [

@@ -8598,6 +8598,9 @@
   ],
   "536d19946cd9f550": "De nuvarande titlarna passar redan trådarna.",
   "086b6cef06dbbd41": "De titlarna passar redan sina trådar.",
+  "0a4e584d79aabd00": "Användningen börjar ta slut",
+  "356411372eba397c": "Lämna över nu",
+  "c09cc27247f0be98": [["account"], " har ", ["percent"], " % kvar."],
   "5bbacca51fb6de81": ["Kunde inte förbereda SSH-miljön: ", ["message"]],
   "7961921fa0027283": "SSH-miljön utfärdade ingen parkopplingsuppgift.",
   "5f186df546f1f73c": [
