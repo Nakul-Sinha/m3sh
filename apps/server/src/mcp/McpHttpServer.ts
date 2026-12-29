@@ -85,6 +85,9 @@ import { EnvironmentToolkit } from "./toolkits/environment/tools.ts";
 import * as EnvironmentHandlers from "./toolkits/environment/handlers.ts";
 import { ThemeToolkit } from "./toolkits/theme/tools.ts";
 import * as ContextSpace from "../contextSpace/ContextSpace.ts";
+import * as AccountHandover from "../handover/AccountHandover.ts";
+import { HandoverToolkit } from "./toolkits/handover/tools.ts";
+import * as HandoverHandlers from "./toolkits/handover/handlers.ts";
 import { ContextSpaceToolkit } from "./toolkits/contextSpace/tools.ts";
 import * as ContextSpaceHandlers from "./toolkits/contextSpace/handlers.ts";
 import * as ThemeHandlers from "./toolkits/theme/handlers.ts";
@@ -1665,6 +1668,10 @@ const layerContextSpaceToolkit = toolkitRegistration(
   ContextSpaceHandlers.layer,
 ).pipe(Layer.provide(ContextSpace.layer));
 
+const layerHandoverToolkit = toolkitRegistration(HandoverToolkit, HandoverHandlers.layer).pipe(
+  Layer.provide(AccountHandover.layer.pipe(Layer.provide(ContextSpace.layer))),
+);
+
 export const layerMcpTransport = <RA, RE, RR>(registrations: Layer.Layer<RA, RE, RR>) =>
   McpServer.layerHttp({
     name: "T3 Code",
@@ -1687,6 +1694,7 @@ export const layerTools = Layer.mergeAll(
   layerEnvironmentToolkit,
   layerThemeToolkit,
   layerContextSpaceToolkit,
+  layerHandoverToolkit,
   layerPreviewControlsRegistration,
   layerWorktreeToolkitRegistration,
   layerPullRequestsToolkit,
